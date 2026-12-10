@@ -1,4 +1,4 @@
-import { ESPLoader, Transport } from "./vendor/esptool-js.js";
+import { ESPLoader, Transport, UsbJtagSerialReset } from "./vendor/esptool-js.js";
 
 const $ = (sel) => document.querySelector(sel);
 const boardsEl = $("#boards");
@@ -64,7 +64,7 @@ function updateUi() {
 
   selectedEl.innerHTML = `
     <div class="selected-name">${board.name}</div>
-    <div class="selected-meta">${board.panel} · ${formatBytes(totalSize(board))} · ${board.flashSize}</div>
+    <div class="selected-meta">${board.panel} · ${formatBytes(totalSize(board))} · ${board.flashLabel || "16MB"}</div>
   `;
 }
 
@@ -79,7 +79,7 @@ function renderBoards(manifest) {
       <span class="board-panel">${board.panel}</span>
       <span class="board-meta">
         <span class="tag">${board.chip}</span>
-        <span class="tag">${board.flashSize}</span>
+        <span class="tag">${board.flashLabel || "16MB"}</span>
         <span class="tag">${formatBytes(totalSize(board))}</span>
       </span>
     `;
@@ -220,10 +220,17 @@ async function flashSelected() {
     setProgress(100);
     log("烧录完成，发送复位……");
     try {
-      await loader.after("hard_reset");
-      log("已复位。");
+      // ESP32-S3 原生 USB-Serial/JTAG 需要 DTR/RTS 组合复位；
+      // esptool-js 的 after("hard_reset") 只拉 RTS，可能停在 stub bootloader。
+      await new UsbJtagSerialReset(transport).reset();
+      log("已通过 USB-JTAG 复位。");
     } catch (err) {
-      log(`自动复位失败，请手动按一下 RESET：${err.message || err}`);
+      log(`USB-JTAG 复位失败，尝试普通复位：${err.message || err}`);
+      try {
+        await loader.after("hard_reset");
+      } catch (err2) {
+        log(`自动复位失败，请手动按一下 RESET：${err2.message || err2}`);
+      }
     }
 
     log("完成：设备会执行 黑 5 秒 → 白 → 断电。请等屏幕变白并断电后再拔线。");

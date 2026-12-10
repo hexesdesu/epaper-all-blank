@@ -1,6 +1,6 @@
 {
   "version": "0.1.0",
-  "generated": "2026-12-10T08:59:13+00:00",
+  "generated": "2026-12-10T12:12:39+00:00",
   "note": "Merged from PlatformIO build artifacts; flashed at fixed offsets by esptool-js.",
   "boards": [
     {
@@ -9,9 +9,10 @@
       "panel": "ED047TC1 4.7\" 960×540 16 阶灰度",
       "note": "并口屏；首次刷新需要数秒",
       "chip": "ESP32-S3",
-      "flashMode": "qio",
-      "flashFreq": "80m",
-      "flashSize": "16MB",
+      "flashMode": "keep",
+      "flashFreq": "keep",
+      "flashSize": "keep",
+      "flashLabel": "16MB",
       "files": [
         {
           "path": "firmware/m5-papers3/bootloader.bin",
@@ -45,9 +46,10 @@
       "panel": "4.7\" 960×540 16 阶灰度",
       "note": "并口屏；无触摸",
       "chip": "ESP32-S3",
-      "flashMode": "qio",
-      "flashFreq": "80m",
-      "flashSize": "16MB",
+      "flashMode": "keep",
+      "flashFreq": "keep",
+      "flashSize": "keep",
+      "flashLabel": "16MB",
       "files": [
         {
           "path": "firmware/m5-paperdiy/bootloader.bin",
@@ -81,9 +83,10 @@
       "panel": "ED2208 / Spectra 6 4.0\" 400×600",
       "note": "全刷约 15–30 秒，白屏阶段请耐心等待",
       "chip": "ESP32-S3",
-      "flashMode": "qio",
-      "flashFreq": "80m",
-      "flashSize": "16MB",
+      "flashMode": "keep",
+      "flashFreq": "keep",
+      "flashSize": "keep",
+      "flashLabel": "16MB",
       "files": [
         {
           "path": "firmware/m5-papercolor/bootloader.bin",
@@ -117,9 +120,10 @@
       "panel": "SSD1677 3.97\" 480×800 4 阶灰度",
       "note": "带 LoRa / NFC",
       "chip": "ESP32-S3",
-      "flashMode": "qio",
-      "flashFreq": "80m",
-      "flashSize": "16MB",
+      "flashMode": "keep",
+      "flashFreq": "keep",
+      "flashSize": "keep",
+      "flashLabel": "16MB",
       "files": [
         {
           "path": "firmware/m5-papermono/bootloader.bin",
@@ -153,9 +157,10 @@
       "panel": "SSD1677 3.97\" 800×480 单色",
       "note": "AXP2101 / TG28 PMIC",
       "chip": "ESP32-S3",
-      "flashMode": "qio",
-      "flashFreq": "80m",
-      "flashSize": "16MB",
+      "flashMode": "keep",
+      "flashFreq": "keep",
+      "flashSize": "keep",
+      "flashLabel": "16MB",
       "files": [
         {
           "path": "firmware/ws-397/bootloader.bin",

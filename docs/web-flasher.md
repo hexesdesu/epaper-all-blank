@@ -73,6 +73,56 @@ git push
 
 仓库 Settings → Pages 的 Source 需要设为 **GitHub Actions**。
 
+## 踩坑记录：qio 参数导致 bootloader 重启循环
+
+第一版页面给 `writeFlash` 传了：
+
+```js
+flashMode: "qio",
+flashFreq: "80m",
+flashSize: "16MB"
+```
+
+结果 PaperS3 烧录后不断重启。串口只能看到：
+
+```text
+ESP-ROM:esp32s3-20210327
+rst:0x7 (TG0WDT_SYS_RST),boot:0x8 (SPI_FAST_FLASH_BOOT)
+ets_loader.c 78
+```
+
+原因是 Arduino 构建出的 **ESP32-S3 bootloader 头是 DIO（0x02）**，而 app 是 QIO。
+esptool-js 在写入 `address == BOOTLOADER_FLASH_OFFSET` 的镜像时，会按
+`flashMode` 改写 bootloader 头的 flash 参数；强制改成 `qio` 后，bootloader
+在初始化 Flash 时 watchdog 复位，形成循环。
+
+修复：manifest 里改为：
+
+```json
+"flashMode": "keep",
+"flashFreq": "keep",
+"flashSize": "keep"
+```
+
+`keep` 让 esptool-js 完全不改镜像头，按 PlatformIO 编译出的 DIO bootloader
+原样写入。页面显示用的 `flashLabel: "16MB"` 只用于 UI，不参与烧录。
+这和 PlatformIO `pio run -t upload` 的行为一致。
+
+## 踩坑记录：after("hard_reset") 停在 stub
+
+esptool-js 的 `after("hard_reset")` 在 ESP32-S3 原生 USB-Serial/JTAG 上只调用
+`setRTS(false)`，没有 DTR/RTS 组合脉冲，烧录完可能停在 stub bootloader，
+屏幕不刷新，需要手动按 RESET。
+
+页面改为直接调用：
+
+```js
+await new UsbJtagSerialReset(transport).reset();
+```
+
+这是 esptool-js 自带、用于 USB-Serial/JTAG 的复位序列。失败时才回退到
+`after("hard_reset")`。
+
 ## 已知限制
 
 - Web Serial 只能在桌面 Chrome / Edge 使用；移动端和 Firefox/Safari 不行。

@@ -44,9 +44,14 @@ class Board:
     name: str
     panel: str
     note: str
-    flash_mode: str = "qio"
-    flash_freq: str = "80m"
-    flash_size: str = "16MB"
+    # "keep" is important: the Arduino ESP32-S3 bootloader is built with DIO
+    # flash mode, while the app image is QIO.  Passing a concrete flashMode
+    # makes esptool-js rewrite the bootloader header and the board can end up
+    # in a bootloader watchdog loop.  Keep the headers exactly as built.
+    flash_mode: str = "keep"
+    flash_freq: str = "keep"
+    flash_size: str = "keep"
+    flash_label: str = "16MB"
 
 
 BOARDS = [
@@ -167,6 +172,21 @@ def copy_images(board: Board, boot_app0: Path) -> list[dict]:
     return entries
 
 
+def check_artifacts(boot_app0: Path) -> None:
+    """Fail before deleting site/firmware if any build output is missing."""
+    for board in BOARDS:
+        src = BUILD / board.env
+        for name, path in (
+            ("bootloader.bin", src / "bootloader.bin"),
+            ("partitions.bin", src / "partitions.bin"),
+            ("firmware.bin", src / "firmware.bin"),
+        ):
+            if not path.exists():
+                raise SystemExit(f"{board.name}: 缺少 {path}，请先完整编译")
+    if not boot_app0.exists():
+        raise SystemExit(f"缺少 boot_app0.bin: {boot_app0}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--no-build", action="store_true", help="reuse .pio/build/*")
@@ -176,11 +196,13 @@ def main() -> int:
     if not args.no_build:
         build_firmware(find_pio(args.pio))
 
+    boot_app0 = find_boot_app0()
+    check_artifacts(boot_app0)
+
     if FIRMWARE.exists():
         shutil.rmtree(FIRMWARE)
     FIRMWARE.mkdir(parents=True)
 
-    boot_app0 = find_boot_app0()
     boards = []
     for board in BOARDS:
         entries = copy_images(board, boot_app0)
@@ -194,6 +216,7 @@ def main() -> int:
                 "flashMode": board.flash_mode,
                 "flashFreq": board.flash_freq,
                 "flashSize": board.flash_size,
+                "flashLabel": board.flash_label,
                 "files": entries,
             }
         )

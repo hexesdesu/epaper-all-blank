@@ -100,6 +100,9 @@ RESET，或使用网页烧录页的 watchdog reset。用 `esptool --after watchd
 整屏黑 5 秒 → 白正常。早期版本用 SSD1677 单一路径时无显示，加入
 SSD2677/SSD1677 自动识别后通过。
 
+注意：Sticky 用 CH343 USB-UART，刷完后电脑上 COM4 仍然可见是正常的；固件已经
+面板睡眠 + EPD EN 低 + ESP32 深睡，但 CH343 由 USB 供电，只有拔掉 USB 才会消失。
+
 ## 待测
 
 - 标准 M5Stack PaperMono（与 Lite 共用 `m5-papermono` 固件，尚未单独实测）

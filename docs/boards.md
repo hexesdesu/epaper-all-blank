@@ -89,7 +89,8 @@ PaperMono 的 SSD1677 需要面板 OTP 波形与 4 阶灰度 LUT，M5GFX 的
 - 触摸：GT911
 - USB：CH343 USB-UART（不是原生 USB-Serial/JTAG）
 - 断电：没有 PMIC，固件把 EPD EN 拉低并进入 ESP32 深睡；USB/电池供电路径
-  不一定被完全切断。
+  不一定被完全切断。**USB 供电时刷完后 COM 口仍然存在是正常的**：CH343 由 USB
+  供电，ESP32 深睡不会关闭它；拔掉 USB 后端口才消失。
 
 `src/sticky_backend.cpp` 会在初始化前：
 

@@ -235,7 +235,8 @@ THIRD_PARTY_NOTICES.md         第三方代码/参考与 License
 3. 微雪 3.97 的“全局断电”依赖 AXP2101 软关机；USB 供电时 PMIC 不一定能切断 VBUS。若软关机返回，固件会进入深度睡眠兜底，此时仍有微安级待机电流。
 4. PaperS3 的断电是向电源保持脚发脉冲，M5Unified 已经处理；如果反复上电，属于电源保持时序问题，请先确认使用的是支持 PaperS3 的 M5Unified ≥ 0.3.0。
 5. PaperS3 / PaperDIY 的并口屏必须使用 ESP32-S3 + OPI PSRAM，不能直接搬到 ESP32 / ESP8266。
-6. 刷白前会先刷黑，这是为了把每个像素驱动到确定状态、减少残影；如果只想快速刷白，可把 `EPD_BLACK_HOLD_MS` 设为 0，但仍会执行一次黑屏刷新。
+6. Seeed Sticky 使用 CH343 USB-UART。刷完后电脑上仍能看到 COM 口是正常的：固件已让面板睡眠、EPD EN 拉低并进入 ESP32 深睡，但 CH343 和 USB 由 USB 供电，不受 ESP32 控制；拔掉 USB 后端口才会消失。
+7. 刷白前会先刷黑，这是为了把每个像素驱动到确定状态、减少残影；如果只想快速刷白，可把 `EPD_BLACK_HOLD_MS` 设为 0，但仍会执行一次黑屏刷新。
 
 ## 参考资料
 

@@ -21,6 +21,7 @@
 #define EPD_BOARD_M5_PAPERCOLOR 3
 #define EPD_BOARD_M5_PAPERMONO  4
 #define EPD_BOARD_WS_397        5
+#define EPD_BOARD_SEEED_STICKY  6
 
 #ifndef EPD_BOARD
   // 默认目标：M5Stack PaperS3

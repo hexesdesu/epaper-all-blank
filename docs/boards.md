@@ -78,6 +78,31 @@ PaperMono 的 SSD1677 需要面板 OTP 波形与 4 阶灰度 LUT，M5GFX 的
 实测：PaperMono Lite（COM8）整屏黑 5 秒 → 白正常；标准 PaperMono 共用同一
 固件，未单独实测。
 
+## Seeed Studio reTerminal Sticky
+
+- 文档：<https://www.seeedstudio.com/sticky/docs/>
+- MCU：ESP32-S3R8，32 MB QSPI Flash，8 MB PSRAM
+- 屏幕：3.97 英寸，800×480，单色，SPI
+  - 控制器：产线混用 **SSD1677** 和 **SSD2677**
+  - 引脚：SCK 13 / MOSI 14 / CS 15 / DC 16 / RST 17 / BUSY 18 / EN 47
+  - microSD 共用 SCK/MOSI/MISO，SD CS 8
+- 触摸：GT911
+- USB：CH343 USB-UART（不是原生 USB-Serial/JTAG）
+- 断电：没有 PMIC，固件把 EPD EN 拉低并进入 ESP32 深睡；USB/电池供电路径
+  不一定被完全切断。
+
+`src/sticky_backend.cpp` 会在初始化前：
+
+1. 复位，发送 `0x70` 读一个字节，`0x07` 判定为 SSD2677；
+2. 读不到有效值（0x00/0xFF）时，用复位后的 BUSY 极性判断：
+   SSD2677 ready=HIGH，SSD1677 ready=LOW；
+3. 分别走 SSD2677（2 bit/pixel、DTM1、波形锁存）或 SSD1677
+   （1 bit/pixel、0x24/0x26、0x22=0xF7）全刷路径。
+
+实测：整屏黑 5 秒 → 白通过；当前单元自动识别为可正常刷新的控制器。
+
+代码位置：`include/boards/board_seeed_sticky.h`、`src/sticky_backend.cpp`。
+
 ## Waveshare ESP32-S3-ePaper-3.97
 
 - 文档：<https://docs.waveshare.com/ESP32-S3-ePaper-3.97>

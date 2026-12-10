@@ -1,6 +1,6 @@
 {
   "version": "0.1.0",
-  "generated": "2026-12-10T13:07:47+00:00",
+  "generated": "2026-12-10T13:37:41+00:00",
   "note": "Merged from PlatformIO build artifacts; flashed at fixed offsets by esptool-js.",
   "boards": [
     {
@@ -36,7 +36,7 @@
           "path": "firmware/m5-papers3/firmware.bin",
           "address": 65536,
           "size": 549520,
-          "sha256": "c4de483fd30f8662167c2802eaca5cd925aae3318a41cbd30c1df3be6befed66"
+          "sha256": "67c175efb2c71b373394f5d794957c0e9e0ee5d00c6d7c78c12164cf16618d3a"
         }
       ]
     },
@@ -73,7 +73,7 @@
           "path": "firmware/m5-paperdiy/firmware.bin",
           "address": 65536,
           "size": 549520,
-          "sha256": "a34c2252c4758f2ddd9bd3490ac4826b1f0e67f93b1d2b7c95865c93147b2385"
+          "sha256": "72195f229bcb310d2e955ffff1c492223c0d01d79824b87af21343d6a594b4de"
         }
       ]
     },
@@ -110,7 +110,7 @@
           "path": "firmware/m5-papercolor/firmware.bin",
           "address": 65536,
           "size": 549536,
-          "sha256": "39d25f1da1bad4dac973ba9148605e7f7aab3faacbae28e813195ae64152d09d"
+          "sha256": "87d71ed6b2efb531680b4ee9d43876fdf067a08b16389c10017822023152f341"
         }
       ]
     },
@@ -147,7 +147,7 @@
           "path": "firmware/m5-papermono/firmware.bin",
           "address": 65536,
           "size": 549520,
-          "sha256": "447254c79416ad5a23d9856b33fc57eacfaab861388d83f87842efd7430603c4"
+          "sha256": "ad680f12c4553e29c109b7b32208e6ab6447e70bbc3f7a0b3795a77f25d7c4ec"
         }
       ]
     },
@@ -183,8 +183,45 @@
         {
           "path": "firmware/ws-397/firmware.bin",
           "address": 65536,
-          "size": 297040,
-          "sha256": "46316e1ae1c6de5630b6a87efa18e3d0b7f997445aaa9b7c1dc85c43820f0d31"
+          "size": 297104,
+          "sha256": "fe82274f2f0f05f6e71dd91f9a43d3decdcd4b6234aec16f599fbdc09587150f"
+        }
+      ]
+    },
+    {
+      "id": "seeed-sticky",
+      "name": "Seeed reTerminal Sticky",
+      "panel": "SSD1677/SSD2677 3.97\" 800×480 单色",
+      "note": "CH343 USB-UART；控制器自动识别",
+      "chip": "ESP32-S3",
+      "flashMode": "keep",
+      "flashFreq": "keep",
+      "flashSize": "keep",
+      "flashLabel": "16MB",
+      "files": [
+        {
+          "path": "firmware/seeed-sticky/bootloader.bin",
+          "address": 0,
+          "size": 15104,
+          "sha256": "2a71d69b471e20c2bac7fb469f3c6a807b3ebee780e348e5889db0da849ca363"
+        },
+        {
+          "path": "firmware/seeed-sticky/partitions.bin",
+          "address": 32768,
+          "size": 3072,
+          "sha256": "bd0f7954aca2ef7d925ee21aaa1f3dc8822d1d6ce5cbbd26a135e5886bfff6ce"
+        },
+        {
+          "path": "firmware/seeed-sticky/boot_app0.bin",
+          "address": 57344,
+          "size": 8192,
+          "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0"
+        },
+        {
+          "path": "firmware/seeed-sticky/firmware.bin",
+          "address": 65536,
+          "size": 298832,
+          "sha256": "58afe4a72b1f9587b61011929f442f31833730a0f500f7ec0c3849675562b8db"
         }
       ]
     }

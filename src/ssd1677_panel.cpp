@@ -59,6 +59,16 @@ bool Ssd1677Panel::begin(const Config& cfg) {
   }
   _cfg = cfg;
 
+  if (_cfg.en >= 0) {
+    pinMode(_cfg.en, OUTPUT);
+    digitalWrite(_cfg.en, HIGH);
+    delay(10);
+  }
+  if (_cfg.sd_cs >= 0) {
+    pinMode(_cfg.sd_cs, OUTPUT);
+    digitalWrite(_cfg.sd_cs, HIGH);
+  }
+
   pinMode(_cfg.cs, OUTPUT);
   pinMode(_cfg.dc, OUTPUT);
   pinMode(_cfg.rst, OUTPUT);
@@ -205,5 +215,8 @@ void Ssd1677Panel::sleep() {
   sendCommand(CMD_DEEP_SLEEP);
   sendData(0x01);
   delay(100);
+  if (_cfg.en >= 0) {
+    digitalWrite(_cfg.en, LOW);
+  }
   _ready = false;
 }

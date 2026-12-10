@@ -18,6 +18,7 @@
 - AXP2101 EPD 电源轨 / 软关机支持。
 - GitHub Pages 在线烧录页面（Web Serial + esptool-js）。
 - PaperMono Lite 支持（复用 PaperMono 固件，网页合并为一个 “PaperMono / Lite” 选项）。
+- Seeed reTerminal Sticky 支持（SSD1677/SSD2677 自动识别）。
 - `tools/build_site.py`：编译 5 个环境并生成 `site/firmware` 与 manifest。
 - 文档：板卡资料、移植指南、设计说明、硬件测试记录、在线烧录说明。
 - 构建基线：PlatformIO Core 6.1.19、`espressif32@6.13.0`、
@@ -35,3 +36,4 @@
 - M5Stack PaperDIY：通过。
 - M5Stack PaperMono Lite：通过（标准 PaperMono 共用固件，未单独实测）。
 - M5Stack PaperColor：整屏黑/白通过。
+- Seeed reTerminal Sticky：整屏黑/白通过（SSD1677/SSD2677 自动识别）。

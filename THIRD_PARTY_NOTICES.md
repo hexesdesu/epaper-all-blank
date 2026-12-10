@@ -53,6 +53,16 @@ esptool-js 的完整许可证见
 <https://github.com/espressif/esptool-js/blob/main/LICENSE>。
 bundle 中还包含 pako（MIT AND Zlib），其许可证声明保留在 bundle 文件头部。
 
+## Seeed_GFX2
+
+- 仓库：<https://github.com/Seeed-Studio/Seeed_GFX2>
+- 用途：reTerminal Sticky 的 SSD1677/SSD2677 初始化序列、波形选择、
+  0x70 探测和 BUSY 极性判断参考。
+- License：MIT
+- 本项目没有把 Seeed_GFX2 作为构建依赖；`src/sticky_backend.cpp` 只实现了
+  黑白全刷所需的精简路径。完整库对 Arduino-ESP32 2.x 的 SPI API 不兼容，
+  所以没有直接引入。
+
 ## crossmux 硬件笔记
 
 - 文档：<https://github.com/0x1abin/crossmux/blob/main/docs/engineering/waveshare-epaper-397.md>

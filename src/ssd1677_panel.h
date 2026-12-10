@@ -18,6 +18,8 @@ class Ssd1677Panel {
     int16_t dc;
     int16_t rst;
     int16_t busy;
+    int16_t en;      /* EPD power enable, -1 if not present */
+    int16_t sd_cs;   /* shared-bus SD chip-select to park high, -1 if none */
     uint32_t spi_hz;
     uint16_t width;
     uint16_t height;

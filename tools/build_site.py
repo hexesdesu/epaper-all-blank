@@ -90,6 +90,13 @@ BOARDS = [
         panel='SSD1677 3.97" 800×480 单色',
         note="AXP2101 / TG28 PMIC",
     ),
+    Board(
+        env="seeed-sticky",
+        board_id="seeed-sticky",
+        name="Seeed reTerminal Sticky",
+        panel='SSD1677/SSD2677 3.97" 800×480 单色',
+        note="CH343 USB-UART；控制器自动识别",
+    ),
 ]
 
 

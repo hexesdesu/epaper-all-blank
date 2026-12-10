@@ -19,6 +19,7 @@
 
 #define EPD_FAMILY_M5       1
 #define EPD_FAMILY_SSD1677  2
+#define EPD_FAMILY_STICKY   3
 
 #if EPD_BOARD == EPD_BOARD_M5_PAPERS3
   #include "boards/board_m5_papers3.h"
@@ -30,6 +31,8 @@
   #include "boards/board_m5_papermono.h"
 #elif EPD_BOARD == EPD_BOARD_WS_397
   #include "boards/board_ws_397.h"
+#elif EPD_BOARD == EPD_BOARD_SEEED_STICKY
+  #include "boards/board_seeed_sticky.h"
 #else
   #error "Unknown EPD_BOARD selection. See include/epd_board_config.h"
 #endif

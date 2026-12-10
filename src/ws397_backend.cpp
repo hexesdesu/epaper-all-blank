@@ -12,6 +12,14 @@
   #define EPD_HAS_PMIC 1
 #endif
 
+#ifndef EPD_PIN_EN
+  #define EPD_PIN_EN -1
+#endif
+
+#ifndef EPD_PIN_SD_CS
+  #define EPD_PIN_SD_CS -1
+#endif
+
 namespace epd {
 namespace {
 
@@ -51,6 +59,8 @@ bool begin() {
   cfg.dc = EPD_PIN_DC;
   cfg.rst = EPD_PIN_RST;
   cfg.busy = EPD_PIN_BUSY;
+  cfg.en = EPD_PIN_EN;
+  cfg.sd_cs = EPD_PIN_SD_CS;
   cfg.spi_hz = EPD_SPI_HZ;
   cfg.width = EPD_WIDTH;
   cfg.height = EPD_HEIGHT;

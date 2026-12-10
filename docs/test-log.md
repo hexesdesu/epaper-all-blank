@@ -88,6 +88,18 @@ USB-Serial/JTAG 上可能停在下载模式，表现为“烧录成功但屏幕�
 RESET，或使用网页烧录页的 watchdog reset。用 `esptool --after watchdog_reset`
 复位后 app 正常启动并断电。
 
+## 2026-12-10  Seeed reTerminal Sticky
+
+- 板卡：Seeed reTerminal Sticky（ESP32-S3R8，32 MB Flash，800×480 单色）
+- 连接：CH343 USB-UART，COM4
+- 固件：`seeed-sticky` 环境
+- 控制器：产线混用 SSD1677 / SSD2677，固件通过 0x70 + BUSY 极性自动识别。
+
+### 结果
+
+整屏黑 5 秒 → 白正常。早期版本用 SSD1677 单一路径时无显示，加入
+SSD2677/SSD1677 自动识别后通过。
+
 ## 待测
 
 - 标准 M5Stack PaperMono（与 Lite 共用 `m5-papermono` 固件，尚未单独实测）

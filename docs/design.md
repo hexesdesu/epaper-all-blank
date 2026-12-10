@@ -24,9 +24,10 @@
 main.cpp                 板卡无关的时序
   └── epd.h              begin / fillBlack / fillWhite / powerOff / halt
         ├── m5_backend.cpp        M5Unified + M5GFX（4 块 M5 板）
-        └── ws397_backend.cpp     Arduino SPI + Wire（微雪 3.97）
-              ├── ssd1677_panel   极简 SSD1677 整屏刷新
-              └── axp2101         EPD 电源轨 + PMIC 软关机
+        ├── ws397_backend.cpp     Arduino SPI + Wire（微雪 3.97）
+        │     ├── ssd1677_panel   极简 SSD1677 整屏刷新
+        │     └── axp2101         EPD 电源轨 + PMIC 软关机
+        └── sticky_backend.cpp    Seeed Sticky（SSD1677/SSD2677 自动识别）
 ```
 
 `main.cpp`、`epd.h`、`platform.h` 不包含 M5 头文件。SPI 屏构建不会链接 M5 库。
@@ -88,6 +89,17 @@ M5.Display.waitDisplay();
 
 AXP2101 只做三件事：打开 ALDO3（EPD 电源）、关闭 ALDO3、写软关机位。
 如果 PMIC 不存在，驱动继续尝试直接初始化面板（有些板子的 EPD 电源是常开的）。
+
+### 4.3 Seeed Sticky 后端
+
+reTerminal Sticky 产线混用 SSD1677 和 SSD2677，且两者协议不同：
+
+- SSD1677：1 bit/pixel，`0x44/0x45` 窗口，`0x24/0x26` 双平面；
+- SSD2677：2 bit/pixel，无窗口寄存器，`0x10` DTM1 + 波形锁存。
+
+`sticky_backend.cpp` 先复位、发 `0x70` 读 ID：`0x07` 为 SSD2677；读不到有效值
+（0x00/0xFF）时用复位后的 BUSY 极性判断（2677 ready=HIGH，1677 ready=LOW），
+然后走对应全刷路径。EPD 电源由 GPIO47 控制，microSD 共享 SPI 时把 SD CS 拉高。
 
 ## 5. 上电时序与断电
 
@@ -158,8 +170,9 @@ const uint16_t y_end = _cfg.height - 1;  // 479
 | Waveshare 3.97 | ✅ | ✅ 整屏黑/白 + 断电 |
 | M5 PaperS3 | ✅ | ✅ 两台均正常 |
 | M5 PaperDIY | ✅ | ✅ 整屏黑/白 + 断电 |
-| M5 PaperColor | ✅ | 待测 |
-| M5 PaperMono | ✅ | 待测 |
+| M5 PaperColor | ✅ | ✅ 整屏黑/白 |
+| M5 PaperMono | ✅ | ✅ Lite 实测（标准版同固件） |
+| Seeed Sticky | ✅ | ✅ 整屏黑/白 |
 
 ## 9. 关键取舍
 
@@ -168,6 +181,7 @@ const uint16_t y_end = _cfg.height - 1;  // 479
 | 板卡切换 | 编译期宏 | 固件小、启动快、不会误判板型 |
 | M5 并口屏 | 用 M5GFX | 自己写波形 LUT 和维护成本过高 |
 | 微雪 SSD1677 | 自己写 200 行驱动 | 只需要黑白全刷，避免引入大库 |
+| Seeed Sticky | 自写 1677/2677 自动识别 | 两种控制器协议不同，Seeed_GFX2 对 core 2.x 不兼容 |
 | 断电 | PMIC/电源脚优先，deep sleep 兜底 | 不同板子的电源设计不同 |
 | 图形 | 无 framebuffer | 降低 RAM 和移植成本 |
 | 依赖 | 无 crossmux / GUI / 文件系统 | 保持工具属性 |

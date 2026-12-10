@@ -3,7 +3,7 @@
 一个极简的墨水屏测试 / 刷白工具：上电后先把整屏刷黑并保持 5 秒，再刷成白色，最后尽量切断整机电源。
 适合出厂前检查、入库前归零、二手设备发货前清理残影。
 
-支持通过**一个宏**切换板卡和屏幕定义，同一套代码覆盖 M5Stack 与微雪（Waveshare）的 5 块 ESP32-S3 墨水屏开发板；其中 PaperMono 与 PaperMono Lite 共用一份固件。
+支持通过**一个宏**切换板卡和屏幕定义，同一套代码覆盖 M5Stack、微雪（Waveshare）和 Seeed Studio 的 6 块 ESP32-S3 墨水屏开发板；其中 PaperMono 与 PaperMono Lite 共用一份固件。
 
 - 设计说明与关键取舍：[docs/design.md](docs/design.md)
 - 每块板子的硬件细节：[docs/boards.md](docs/boards.md)
@@ -35,6 +35,7 @@
 | `EPD_BOARD_M5_PAPERCOLOR` | M5Stack PaperColor | ED2208 / Spectra 6，6 色 | 400×600 | SPI | 全刷约 15–30 s |
 | `EPD_BOARD_M5_PAPERMONO` | M5Stack PaperMono / Lite | SSD1677，4 阶灰度 | 480×800 | SPI | 标准版带 LoRa/NFC；Lite 无 |
 | `EPD_BOARD_WS_397` | Waveshare ESP32-S3-ePaper-3.97 | SSD1677，单色 | 800×480 | SPI | AXP2101 / TG28 PMIC |
+| `EPD_BOARD_SEEED_STICKY` | Seeed reTerminal Sticky | SSD1677 / SSD2677，单色 | 800×480 | SPI | CH343 USB-UART；控制器自动识别 |
 
 > **PaperMono Lite** 与 PaperMono 的屏幕、触摸、PMIC 相同，只是去掉 NFC / LoRa。
 > 两者共用 `m5-papermono` 固件和 `BOARD_ID=29`，网页烧录页也只列一个
@@ -52,6 +53,7 @@ pio run -e m5-paperdiy   -t upload
 pio run -e m5-papercolor -t upload
 pio run -e m5-papermono  -t upload
 pio run -e ws-397        -t upload
+pio run -e seeed-sticky  -t upload
 ```
 
 串口监视器（115200）：
@@ -189,6 +191,7 @@ src/
   main.cpp                     上电时序：黑 5s → 白 → 断电
   m5_backend.cpp               M5Unified 后端（4 块 M5 板）
   ws397_backend.cpp            微雪 3.97 后端
+  sticky_backend.cpp           Seeed Sticky 后端（SSD1677/SSD2677 自动识别）
   ssd1677_panel.cpp/.h         极简 SSD1677 整屏刷新驱动
   axp2101.cpp/.h               AXP2101 EPD 电源轨 / 软关机
 docs/
@@ -214,11 +217,12 @@ THIRD_PARTY_NOTICES.md         第三方代码/参考与 License
 
 | 环境 | 编译 | Flash | RAM | 实物测试 |
 |---|---|---|---|---|
-| `ws-397` | SUCCESS | 296,621 B (4.5%) | 20,096 B (6.1%) | ✅ 整屏正常，黑 5 s → 白 → 断电 |
+| `ws-397` | SUCCESS | 296,693 B (4.5%) | 20,096 B (6.1%) | ✅ 整屏正常，黑 5 s → 白 → 断电 |
 | `m5-papers3` | SUCCESS | 549,097 B (8.4%) | 23,644 B (7.2%) | ✅ 整屏正常并断电 |
 | `m5-paperdiy` | SUCCESS | 549,097 B (8.4%) | 23,644 B (7.2%) | ✅ 整屏正常并断电 |
-| `m5-papercolor` | SUCCESS | 549,097 B (8.4%) | 23,644 B (7.2%) | ✅ 整屏黑→白通过 |
+| `m5-papercolor` | SUCCESS | 549,113 B (8.4%) | 23,644 B (7.2%) | ✅ 整屏黑→白通过 |
 | `m5-papermono` | SUCCESS | 549,097 B (8.4%) | 23,644 B (7.2%) | ✅ Lite 实测通过（同固件） |
+| `seeed-sticky` | SUCCESS | 298,409 B (4.6%) | 20,272 B (6.2%) | ✅ 整屏黑→白通过 |
 
 > Waveshare 3.97 第一次实测时只有顶部一条能刷黑/刷白，原因是 SSD1677 的
 > X 窗口必须用像素坐标 `0..width-1`，不能用 `width/8-1`；修复后整屏正常。
@@ -226,7 +230,7 @@ THIRD_PARTY_NOTICES.md         第三方代码/参考与 License
 
 ## 已知限制与注意事项
 
-1. **Waveshare 3.97、M5Stack PaperS3、PaperDIY、PaperMono Lite 和 PaperColor 已做过实物显示验证；标准 PaperMono 与 Lite 共用同一固件但未单独实测。** 不同批次的屏、PMIC（AXP2101 / TG28）和 FPC 可能有差异；第一次上板请先看串口日志，并准备好手动断电。
+1. **Waveshare 3.97、M5Stack PaperS3、PaperDIY、PaperMono Lite、PaperColor 和 Seeed reTerminal Sticky 已做过实物显示验证；标准 PaperMono 与 Lite 共用同一固件但未单独实测。** 不同批次的屏、PMIC（AXP2101 / TG28）和 FPC 可能有差异；第一次上板请先看串口日志，并准备好手动断电。
 2. PaperColor 全刷很慢（15–30 s），黑屏保持 5 秒是在**刷新完成之后**才开始计时。
 3. 微雪 3.97 的“全局断电”依赖 AXP2101 软关机；USB 供电时 PMIC 不一定能切断 VBUS。若软关机返回，固件会进入深度睡眠兜底，此时仍有微安级待机电流。
 4. PaperS3 的断电是向电源保持脚发脉冲，M5Unified 已经处理；如果反复上电，属于电源保持时序问题，请先确认使用的是支持 PaperS3 的 M5Unified ≥ 0.3.0。
@@ -239,6 +243,8 @@ THIRD_PARTY_NOTICES.md         第三方代码/参考与 License
 - M5Stack PaperColor: <https://docs.m5stack.com/en/core/PaperColor>
 - M5Stack PaperMono: <https://docs.m5stack.com/en/core/PaperMono>
 - M5Stack PaperMono Lite: <https://docs.m5stack.com/en/core/PaperMono-Lite>
+- Seeed reTerminal Sticky: <https://www.seeedstudio.com/sticky/docs/>
+- Seeed_GFX2（Sticky 初始化/波形参考）: <https://github.com/Seeed-Studio/Seeed_GFX2>
 - M5Stack PaperDIY: <https://docs.m5stack.com/en/core/PaperDIY_Complete_Kit>
 - Waveshare ESP32-S3-ePaper-3.97: <https://docs.waveshare.com/ESP32-S3-ePaper-3.97>
 - M5Unified / M5GFX: <https://github.com/m5stack/M5Unified> / <https://github.com/m5stack/M5GFX>

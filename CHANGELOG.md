@@ -37,3 +37,4 @@
 - M5Stack PaperMono Lite：通过（标准 PaperMono 共用固件，未单独实测）。
 - M5Stack PaperColor：整屏黑/白通过。
 - Seeed reTerminal Sticky：整屏黑/白通过（SSD1677/SSD2677 自动识别）。
+- Seeed Sticky 深睡唤醒：AI/电源、上翻页、下翻页按键可重新启动。

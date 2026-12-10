@@ -4,6 +4,8 @@
 
 #include <Arduino.h>
 #include <SPI.h>
+#include <esp_sleep.h>
+#include <driver/rtc_io.h>
 
 namespace epd {
 namespace {
@@ -350,6 +352,21 @@ void powerOff() {
   }
   delay(100);
   digitalWrite(EPD_STICKY_EN, LOW);
+
+  // The Sticky has no PMIC/power latch.  Keep the AI/power, Up and Down
+  // buttons as deep-sleep wake sources so the board can be started again
+  // without the reset pinhole.
+  constexpr uint64_t kButtonMask = (1ULL << 4) | (1ULL << 5) | (1ULL << 6);
+  rtc_gpio_pullup_en(GPIO_NUM_4);
+  rtc_gpio_pullup_en(GPIO_NUM_5);
+  rtc_gpio_pullup_en(GPIO_NUM_6);
+  const esp_err_t err =
+      esp_sleep_enable_ext1_wakeup(kButtonMask, ESP_EXT1_WAKEUP_ANY_LOW);
+  if (err == ESP_OK) {
+    Serial.println("[sticky] wake on GPIO4/5/6 (AI/Up/Down)");
+  } else {
+    Serial.printf("[sticky] wake config failed: %d\n", (int)err);
+  }
 }
 
 }  // namespace epd

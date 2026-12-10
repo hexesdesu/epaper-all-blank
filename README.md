@@ -222,7 +222,7 @@ THIRD_PARTY_NOTICES.md         第三方代码/参考与 License
 | `m5-paperdiy` | SUCCESS | 549,097 B (8.4%) | 23,644 B (7.2%) | ✅ 整屏正常并断电 |
 | `m5-papercolor` | SUCCESS | 549,113 B (8.4%) | 23,644 B (7.2%) | ✅ 整屏黑→白通过 |
 | `m5-papermono` | SUCCESS | 549,097 B (8.4%) | 23,644 B (7.2%) | ✅ Lite 实测通过（同固件） |
-| `seeed-sticky` | SUCCESS | 298,409 B (4.6%) | 20,272 B (6.2%) | ✅ 整屏黑→白通过 |
+| `seeed-sticky` | SUCCESS | 298,941 B (4.6%) | 20,272 B (6.2%) | ✅ 整屏黑→白通过 |
 
 > Waveshare 3.97 第一次实测时只有顶部一条能刷黑/刷白，原因是 SSD1677 的
 > X 窗口必须用像素坐标 `0..width-1`，不能用 `width/8-1`；修复后整屏正常。
@@ -236,7 +236,8 @@ THIRD_PARTY_NOTICES.md         第三方代码/参考与 License
 4. PaperS3 的断电是向电源保持脚发脉冲，M5Unified 已经处理；如果反复上电，属于电源保持时序问题，请先确认使用的是支持 PaperS3 的 M5Unified ≥ 0.3.0。
 5. PaperS3 / PaperDIY 的并口屏必须使用 ESP32-S3 + OPI PSRAM，不能直接搬到 ESP32 / ESP8266。
 6. Seeed Sticky 使用 CH343 USB-UART。刷完后电脑上仍能看到 COM 口是正常的：固件已让面板睡眠、EPD EN 拉低并进入 ESP32 深睡，但 CH343 和 USB 由 USB 供电，不受 ESP32 控制；拔掉 USB 后端口才会消失。
-7. 刷白前会先刷黑，这是为了把每个像素驱动到确定状态、减少残影；如果只想快速刷白，可把 `EPD_BLACK_HOLD_MS` 设为 0，但仍会执行一次黑屏刷新。
+7. Seeed Sticky 没有 PMIC/电源锁存，深睡时已把 **AI/电源键、上翻页键、下翻页键** 配置为唤醒源。按其中任意一个会重新启动并再跑一遍黑→白；如果按键无反应，用底部 **Reset 孔** 复位，或拔掉 USB/电池再上电。
+8. 刷白前会先刷黑，这是为了把每个像素驱动到确定状态、减少残影；如果只想快速刷白，可把 `EPD_BLACK_HOLD_MS` 设为 0，但仍会执行一次黑屏刷新。
 
 ## 参考资料
 

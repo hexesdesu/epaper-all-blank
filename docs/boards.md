@@ -91,6 +91,9 @@ PaperMono 的 SSD1677 需要面板 OTP 波形与 4 阶灰度 LUT，M5GFX 的
 - 断电：没有 PMIC，固件把 EPD EN 拉低并进入 ESP32 深睡；USB/电池供电路径
   不一定被完全切断。**USB 供电时刷完后 COM 口仍然存在是正常的**：CH343 由 USB
   供电，ESP32 深睡不会关闭它；拔掉 USB 后端口才消失。
+- 唤醒：深睡前把 **AI/电源键（GPIO4）、上翻页（GPIO5）、下翻页（GPIO6）**
+  配置为 ext1 低电平唤醒；按任一键会重启并重新执行刷白流程。按键无反应时用
+  底部 **Reset 孔** 复位，或拔掉 USB/电池重新上电。
 
 `src/sticky_backend.cpp` 会在初始化前：
 

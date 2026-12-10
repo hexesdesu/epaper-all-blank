@@ -1,4 +1,4 @@
-import { ESPLoader, Transport, UsbJtagSerialReset } from "./vendor/esptool-js.js";
+import { ESPLoader, Transport } from "./vendor/esptool-js.js";
 
 const $ = (sel) => document.querySelector(sel);
 const boardsEl = $("#boards");
@@ -16,6 +16,16 @@ const state = {
   selected: null,
   busy: false,
 };
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// ESP32-S3 RTC_CNTL registers used by esptool's --after watchdog-reset.
+const RTC_CNTL_OPTION1_REG = 0x6000812c;
+const RTC_CNTL_FORCE_DOWNLOAD_BOOT = 0x1;
+const RTC_CNTL_WDTWPROTECT_REG = 0x600080b0;
+const RTC_CNTL_WDTCONFIG1_REG = 0x6000809c;
+const RTC_CNTL_WDTCONFIG0_REG = 0x60008098;
+const RTC_CNTL_WDT_WKEY = 0x50d83aa1;
 
 const serialSupported =
   typeof navigator !== "undefined" &&
@@ -152,6 +162,42 @@ function makeTerminal() {
   };
 }
 
+async function bootApplication(loader, transport) {
+  // esptool-js 的 UsbJtagSerialReset 实际上是“进入下载模式”序列，
+  // 不能用来启动 app。这里复刻 esptool 的 --after watchdog-reset：
+  // 先清掉 force-download 位，再打开 RTC watchdog 触发复位。
+  try {
+    const value = await loader.readReg(RTC_CNTL_OPTION1_REG);
+    await loader.writeReg(RTC_CNTL_OPTION1_REG, value & ~RTC_CNTL_FORCE_DOWNLOAD_BOOT);
+  } catch (err) {
+    log(`清除 force-download 位失败（继续）：${err.message || err}`);
+  }
+
+  try {
+    await loader.writeReg(RTC_CNTL_WDTWPROTECT_REG, RTC_CNTL_WDT_WKEY);
+    await loader.writeReg(RTC_CNTL_WDTCONFIG1_REG, 2000);
+    await loader.writeReg(RTC_CNTL_WDTCONFIG0_REG, 0xd0000102);
+    await loader.writeReg(RTC_CNTL_WDTWPROTECT_REG, 0);
+    log("已触发看门狗复位，等待应用启动……");
+    await sleep(900);
+    return;
+  } catch (err) {
+    log(`看门狗复位失败（继续尝试 EN 脉冲）：${err.message || err}`);
+  }
+
+  // 兜底：拉低再释放 EN（RTS），并保持 GPIO0（DTR）为高。
+  try {
+    await transport.setDTR(false);
+    await transport.setRTS(true);
+    await sleep(200);
+    await transport.setRTS(false);
+    await sleep(300);
+    log("已发送 EN 复位脉冲。");
+  } catch (err) {
+    log(`EN 复位也失败，请手动按 RESET：${err.message || err}`);
+  }
+}
+
 async function flashSelected() {
   if (state.busy || !state.selected) return;
   if (!serialSupported) {
@@ -218,20 +264,8 @@ async function flashSelected() {
     });
 
     setProgress(100);
-    log("烧录完成，发送复位……");
-    try {
-      // ESP32-S3 原生 USB-Serial/JTAG 需要 DTR/RTS 组合复位；
-      // esptool-js 的 after("hard_reset") 只拉 RTS，可能停在 stub bootloader。
-      await new UsbJtagSerialReset(transport).reset();
-      log("已通过 USB-JTAG 复位。");
-    } catch (err) {
-      log(`USB-JTAG 复位失败，尝试普通复位：${err.message || err}`);
-      try {
-        await loader.after("hard_reset");
-      } catch (err2) {
-        log(`自动复位失败，请手动按一下 RESET：${err2.message || err2}`);
-      }
-    }
+    log("烧录完成，启动应用……");
+    await bootApplication(loader, transport);
 
     log("完成：设备会执行 黑 5 秒 → 白 → 断电。请等屏幕变白并断电后再拔线。");
     setStatus("烧录完成");

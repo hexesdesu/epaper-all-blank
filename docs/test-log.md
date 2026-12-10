@@ -73,9 +73,24 @@ SSD1677 的 X 地址按**像素**计数，而数据仍按 8 像素/字节打包�
 整屏黑 5 秒 → 白正常。Lite 的屏幕、触摸和 PMIC 与标准 PaperMono 一致，
 可以直接复用 PaperMono 固件；网页烧录页已合并为一个 “PaperMono / Lite” 选项。
 
+## 2026-12-10  M5Stack PaperColor
+
+- 板卡：M5Stack PaperColor（ED2208 / Spectra 6，400×600）
+- 连接：USB CDC，COM9
+- 固件：`m5-papercolor` 环境，`BOARD_ID=28`
+
+### 结果
+
+整屏黑 → 白正常，全刷耗时明显长于单色板（黑、白各需十几到几十秒）。
+
+注意：PlatformIO `pio run -t upload` 的普通 hard reset 在 PaperColor 的原生
+USB-Serial/JTAG 上可能停在下载模式，表现为“烧录成功但屏幕不刷新”。需要手动按
+RESET，或使用网页烧录页的 watchdog reset。用 `esptool --after watchdog_reset`
+复位后 app 正常启动并断电。
+
 ## 待测
 
-- M5Stack PaperColor（Spectra 6 全刷较慢，预计 15–30 秒）
+- 标准 M5Stack PaperMono（与 Lite 共用 `m5-papermono` 固件，尚未单独实测）
 
 测试时建议记录：
 

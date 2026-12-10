@@ -217,7 +217,7 @@ THIRD_PARTY_NOTICES.md         第三方代码/参考与 License
 | `ws-397` | SUCCESS | 296,621 B (4.5%) | 20,096 B (6.1%) | ✅ 整屏正常，黑 5 s → 白 → 断电 |
 | `m5-papers3` | SUCCESS | 549,097 B (8.4%) | 23,644 B (7.2%) | ✅ 整屏正常并断电 |
 | `m5-paperdiy` | SUCCESS | 549,097 B (8.4%) | 23,644 B (7.2%) | ✅ 整屏正常并断电 |
-| `m5-papercolor` | SUCCESS | 549,097 B (8.4%) | 23,644 B (7.2%) | 待实测 |
+| `m5-papercolor` | SUCCESS | 549,097 B (8.4%) | 23,644 B (7.2%) | ✅ 整屏黑→白通过 |
 | `m5-papermono` | SUCCESS | 549,097 B (8.4%) | 23,644 B (7.2%) | ✅ Lite 实测通过（同固件） |
 
 > Waveshare 3.97 第一次实测时只有顶部一条能刷黑/刷白，原因是 SSD1677 的
@@ -226,7 +226,7 @@ THIRD_PARTY_NOTICES.md         第三方代码/参考与 License
 
 ## 已知限制与注意事项
 
-1. **Waveshare 3.97、M5Stack PaperS3、PaperDIY 和 PaperMono Lite 已做过实物显示验证；PaperColor 目前只做了编译验证，标准 PaperMono 与 Lite 共用同一固件但未单独实测。** 不同批次的屏、PMIC（AXP2101 / TG28）和 FPC 可能有差异；第一次上板请先看串口日志，并准备好手动断电。
+1. **Waveshare 3.97、M5Stack PaperS3、PaperDIY、PaperMono Lite 和 PaperColor 已做过实物显示验证；标准 PaperMono 与 Lite 共用同一固件但未单独实测。** 不同批次的屏、PMIC（AXP2101 / TG28）和 FPC 可能有差异；第一次上板请先看串口日志，并准备好手动断电。
 2. PaperColor 全刷很慢（15–30 s），黑屏保持 5 秒是在**刷新完成之后**才开始计时。
 3. 微雪 3.97 的“全局断电”依赖 AXP2101 软关机；USB 供电时 PMIC 不一定能切断 VBUS。若软关机返回，固件会进入深度睡眠兜底，此时仍有微安级待机电流。
 4. PaperS3 的断电是向电源保持脚发脉冲，M5Unified 已经处理；如果反复上电，属于电源保持时序问题，请先确认使用的是支持 PaperS3 的 M5Unified ≥ 0.3.0。

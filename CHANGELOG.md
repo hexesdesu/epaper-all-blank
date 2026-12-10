@@ -33,4 +33,5 @@
 - Waveshare ESP32-S3-ePaper-3.97：整屏黑/白 + 断电通过。
 - M5Stack PaperS3：两台均通过。
 - M5Stack PaperDIY：通过。
-- M5Stack PaperColor / PaperMono：编译通过，待实物验证。
+- M5Stack PaperMono Lite：通过（标准 PaperMono 共用固件，未单独实测）。
+- M5Stack PaperColor：整屏黑/白通过。

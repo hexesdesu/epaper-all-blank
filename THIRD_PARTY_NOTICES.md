@@ -41,6 +41,18 @@ SOFTWARE.
 - License：MIT
 - 以 PlatformIO `lib_deps` 依赖方式使用，未复制源码到本仓库。
 
+## esptool-js
+
+- 仓库：<https://github.com/espressif/esptool-js>
+- 用途：在线烧录页面通过 Web Serial 连接 ESP32-S3、写入 Flash。
+- 版本：0.7.1（`site/vendor/esptool-js.js` 为其浏览器 bundle，内含 pako）。
+- License：Apache 2.0
+- 页面没有修改 esptool-js 的源码，只按 Apache 2.0 允许的方式分发 bundle。
+
+esptool-js 的完整许可证见
+<https://github.com/espressif/esptool-js/blob/main/LICENSE>。
+bundle 中还包含 pako（MIT AND Zlib），其许可证声明保留在 bundle 文件头部。
+
 ## crossmux 硬件笔记
 
 - 文档：<https://github.com/0x1abin/crossmux/blob/main/docs/engineering/waveshare-epaper-397.md>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="在浏览器里给 M5Stack / Waveshare 墨水屏开发板烧录刷白固件。">
+  <title>ePaper 刷白器 · 在线烧录</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div class="badge">ESP32-S3 · Web Serial</div>
+    <h1>ePaper 刷白器</h1>
+    <p class="lead">上电后整屏黑 5 秒，再刷白，最后尽量断电。选择板卡，插上 USB，直接在浏览器里烧录。</p>
+    <p class="links">
+      <a href="https://github.com/hexesdesu/epaper-all-blank">GitHub 源码</a>
+      <span>·</span>
+      <a href="https://github.com/hexesdesu/epaper-all-blank/blob/main/README.md">使用说明</a>
+      <span>·</span>
+      <a href="https://github.com/hexesdesu/epaper-all-blank/blob/main/docs/test-log.md">实测记录</a>
+    </p>
+  </header>
+
+  <div id="unsupported" class="alert" hidden>
+    <strong>当前浏览器不支持 Web Serial。</strong>
+    请使用桌面版 Chrome 或 Edge（89+），并通过 <code>https://</code> 或 <code>localhost</code> 打开本页。
+    Firefox / Safari 暂不支持。
+  </div>
+
+  <section>
+    <div class="section-head">
+      <h2>1. 选择板卡</h2>
+      <span id="manifest-version" class="muted"></span>
+    </div>
+    <div id="boards" class="boards" role="radiogroup" aria-label="选择开发板"></div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>2. 连接并烧录</h2>
+      <span class="muted">Chrome / Edge · USB 数据线</span>
+    </div>
+
+    <div class="flash-box">
+      <div id="selected" class="selected">
+        <div class="selected-name">尚未选择板卡</div>
+        <div class="selected-meta">从上面选择一块板卡</div>
+      </div>
+
+      <div class="actions">
+        <button id="flash" class="primary" disabled>连接并烧录</button>
+        <button id="clear" class="ghost" type="button">清空日志</button>
+      </div>
+
+      <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+      <div id="status" class="status">等待选择板卡</div>
+      <pre id="log" class="log" aria-live="polite"></pre>
+    </div>
+  </section>
+
+  <section class="notes">
+    <h2>烧录前请确认</h2>
+    <ul>
+      <li>只支持 <strong>ESP32-S3</strong> 的 5 块板卡；页面会先检测芯片，不是 ESP32-S3 会中止。</li>
+      <li>关闭串口监视器、Arduino IDE、PlatformIO Monitor 等占用串口的程序。</li>
+      <li>烧录会覆盖整块 Flash（包括 NVS / WiFi 配置），请先备份需要保留的数据。</li>
+      <li>烧录完成后板子会自动重启并执行：<strong>黑 5 秒 → 白 → 断电</strong>，期间不要拔线。</li>
+      <li>如果一直连不上：按住板子上的 <strong>BOOT</strong>，点一下 <strong>RESET</strong>，松开 BOOT，再点“连接并烧录”。</li>
+      <li>微雪 3.97 的“断电”依赖 AXP2101；插着 USB 时可能只是关屏 + 深睡，不一定会切断 VBUS。</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <span>MIT License · 固件在本地浏览器里写入，不会上传到服务器。</span>
+</footer>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>

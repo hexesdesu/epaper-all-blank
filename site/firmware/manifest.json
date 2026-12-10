@@ -1,0 +1,187 @@
+{
+  "version": "0.1.0",
+  "generated": "2026-12-10T08:59:13+00:00",
+  "note": "Merged from PlatformIO build artifacts; flashed at fixed offsets by esptool-js.",
+  "boards": [
+    {
+      "id": "m5-papers3",
+      "name": "M5Stack PaperS3",
+      "panel": "ED047TC1 4.7\" 960×540 16 阶灰度",
+      "note": "并口屏；首次刷新需要数秒",
+      "chip": "ESP32-S3",
+      "flashMode": "qio",
+      "flashFreq": "80m",
+      "flashSize": "16MB",
+      "files": [
+        {
+          "path": "firmware/m5-papers3/bootloader.bin",
+          "address": 0,
+          "size": 15104,
+          "sha256": "2a71d69b471e20c2bac7fb469f3c6a807b3ebee780e348e5889db0da849ca363"
+        },
+        {
+          "path": "firmware/m5-papers3/partitions.bin",
+          "address": 32768,
+          "size": 3072,
+          "sha256": "bd0f7954aca2ef7d925ee21aaa1f3dc8822d1d6ce5cbbd26a135e5886bfff6ce"
+        },
+        {
+          "path": "firmware/m5-papers3/boot_app0.bin",
+          "address": 57344,
+          "size": 8192,
+          "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0"
+        },
+        {
+          "path": "firmware/m5-papers3/firmware.bin",
+          "address": 65536,
+          "size": 549520,
+          "sha256": "c4de483fd30f8662167c2802eaca5cd925aae3318a41cbd30c1df3be6befed66"
+        }
+      ]
+    },
+    {
+      "id": "m5-paperdiy",
+      "name": "M5Stack PaperDIY",
+      "panel": "4.7\" 960×540 16 阶灰度",
+      "note": "并口屏；无触摸",
+      "chip": "ESP32-S3",
+      "flashMode": "qio",
+      "flashFreq": "80m",
+      "flashSize": "16MB",
+      "files": [
+        {
+          "path": "firmware/m5-paperdiy/bootloader.bin",
+          "address": 0,
+          "size": 15104,
+          "sha256": "2a71d69b471e20c2bac7fb469f3c6a807b3ebee780e348e5889db0da849ca363"
+        },
+        {
+          "path": "firmware/m5-paperdiy/partitions.bin",
+          "address": 32768,
+          "size": 3072,
+          "sha256": "bd0f7954aca2ef7d925ee21aaa1f3dc8822d1d6ce5cbbd26a135e5886bfff6ce"
+        },
+        {
+          "path": "firmware/m5-paperdiy/boot_app0.bin",
+          "address": 57344,
+          "size": 8192,
+          "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0"
+        },
+        {
+          "path": "firmware/m5-paperdiy/firmware.bin",
+          "address": 65536,
+          "size": 549520,
+          "sha256": "a34c2252c4758f2ddd9bd3490ac4826b1f0e67f93b1d2b7c95865c93147b2385"
+        }
+      ]
+    },
+    {
+      "id": "m5-papercolor",
+      "name": "M5Stack PaperColor",
+      "panel": "ED2208 / Spectra 6 4.0\" 400×600",
+      "note": "全刷约 15–30 秒，白屏阶段请耐心等待",
+      "chip": "ESP32-S3",
+      "flashMode": "qio",
+      "flashFreq": "80m",
+      "flashSize": "16MB",
+      "files": [
+        {
+          "path": "firmware/m5-papercolor/bootloader.bin",
+          "address": 0,
+          "size": 15104,
+          "sha256": "2a71d69b471e20c2bac7fb469f3c6a807b3ebee780e348e5889db0da849ca363"
+        },
+        {
+          "path": "firmware/m5-papercolor/partitions.bin",
+          "address": 32768,
+          "size": 3072,
+          "sha256": "bd0f7954aca2ef7d925ee21aaa1f3dc8822d1d6ce5cbbd26a135e5886bfff6ce"
+        },
+        {
+          "path": "firmware/m5-papercolor/boot_app0.bin",
+          "address": 57344,
+          "size": 8192,
+          "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0"
+        },
+        {
+          "path": "firmware/m5-papercolor/firmware.bin",
+          "address": 65536,
+          "size": 549536,
+          "sha256": "39d25f1da1bad4dac973ba9148605e7f7aab3faacbae28e813195ae64152d09d"
+        }
+      ]
+    },
+    {
+      "id": "m5-papermono",
+      "name": "M5Stack PaperMono",
+      "panel": "SSD1677 3.97\" 480×800 4 阶灰度",
+      "note": "带 LoRa / NFC",
+      "chip": "ESP32-S3",
+      "flashMode": "qio",
+      "flashFreq": "80m",
+      "flashSize": "16MB",
+      "files": [
+        {
+          "path": "firmware/m5-papermono/bootloader.bin",
+          "address": 0,
+          "size": 15104,
+          "sha256": "2a71d69b471e20c2bac7fb469f3c6a807b3ebee780e348e5889db0da849ca363"
+        },
+        {
+          "path": "firmware/m5-papermono/partitions.bin",
+          "address": 32768,
+          "size": 3072,
+          "sha256": "bd0f7954aca2ef7d925ee21aaa1f3dc8822d1d6ce5cbbd26a135e5886bfff6ce"
+        },
+        {
+          "path": "firmware/m5-papermono/boot_app0.bin",
+          "address": 57344,
+          "size": 8192,
+          "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0"
+        },
+        {
+          "path": "firmware/m5-papermono/firmware.bin",
+          "address": 65536,
+          "size": 549520,
+          "sha256": "447254c79416ad5a23d9856b33fc57eacfaab861388d83f87842efd7430603c4"
+        }
+      ]
+    },
+    {
+      "id": "ws-397",
+      "name": "Waveshare ESP32-S3-ePaper-3.97",
+      "panel": "SSD1677 3.97\" 800×480 单色",
+      "note": "AXP2101 / TG28 PMIC",
+      "chip": "ESP32-S3",
+      "flashMode": "qio",
+      "flashFreq": "80m",
+      "flashSize": "16MB",
+      "files": [
+        {
+          "path": "firmware/ws-397/bootloader.bin",
+          "address": 0,
+          "size": 15104,
+          "sha256": "2a71d69b471e20c2bac7fb469f3c6a807b3ebee780e348e5889db0da849ca363"
+        },
+        {
+          "path": "firmware/ws-397/partitions.bin",
+          "address": 32768,
+          "size": 3072,
+          "sha256": "bd0f7954aca2ef7d925ee21aaa1f3dc8822d1d6ce5cbbd26a135e5886bfff6ce"
+        },
+        {
+          "path": "firmware/ws-397/boot_app0.bin",
+          "address": 57344,
+          "size": 8192,
+          "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0"
+        },
+        {
+          "path": "firmware/ws-397/firmware.bin",
+          "address": 65536,
+          "size": 297040,
+          "sha256": "46316e1ae1c6de5630b6a87efa18e3d0b7f997445aaa9b7c1dc85c43820f0d31"
+        }
+      ]
+    }
+  ]
+}

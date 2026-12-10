@@ -16,7 +16,9 @@
   - `ws-397`
 - 极简 SSD1677 整屏刷新驱动（硬件 SPI，无 framebuffer）。
 - AXP2101 EPD 电源轨 / 软关机支持。
-- 文档：板卡资料、移植指南、设计说明、硬件测试记录。
+- GitHub Pages 在线烧录页面（Web Serial + esptool-js）。
+- `tools/build_site.py`：编译 5 个环境并生成 `site/firmware` 与 manifest。
+- 文档：板卡资料、移植指南、设计说明、硬件测试记录、在线烧录说明。
 - 构建基线：PlatformIO Core 6.1.19、`espressif32@6.13.0`、
   M5Unified/M5GFX 0.3.0（固定版本）。
 

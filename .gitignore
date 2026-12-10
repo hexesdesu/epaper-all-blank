@@ -17,3 +17,7 @@ Thumbs.db
 *.map
 build/
 dist/
+__pycache__/
+
+# The web flasher serves checked-in factory images.
+!site/firmware/**/*.bin

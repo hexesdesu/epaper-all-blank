@@ -9,6 +9,22 @@
 - 每块板子的硬件细节：[docs/boards.md](docs/boards.md)
 - 实物测试记录（含 SSD1677 花屏根因）：[docs/test-log.md](docs/test-log.md)
 - 新增板卡 / ESP32 / ESP8266 适配：[docs/porting.md](docs/porting.md)
+- 在线烧录页面的实现与维护：[docs/web-flasher.md](docs/web-flasher.md)
+
+## 在线烧录（GitHub Pages）
+
+**https://hexesdesu.github.io/epaper-all-blank/**
+
+不用装 PlatformIO：用桌面版 Chrome / Edge 打开页面，选择板卡，点“连接并烧录”。
+页面通过 Web Serial + esptool-js 在浏览器本地写 Flash，固件由 GitHub Pages 同源提供，
+不会上传到服务器。
+
+- 只支持 ESP32-S3、桌面 Chrome / Edge；
+- 页面会先检测芯片，不是 ESP32-S3 会中止；
+- 连不上时按住 **BOOT**、点一下 **RESET**、松开 BOOT 再重试；
+- 页面源码在 [`site/`](site/)，固件生成脚本是 [`tools/build_site.py`](tools/build_site.py)。
+
+详细说明：[docs/web-flasher.md](docs/web-flasher.md)。
 
 ## 当前支持的板卡
 
@@ -176,6 +192,10 @@ docs/
   porting.md                   新增板卡 / ESP32 / ESP8266 适配
   design.md                    架构、关键决策、SSD1677 研究记录
   test-log.md                  实物测试记录
+  web-flasher.md               在线烧录页面说明
+site/                          GitHub Pages 静态站点（含 firmware/*.bin）
+tools/build_site.py            编译并生成 site/firmware + manifest
+.github/workflows/pages.yml    Pages 部署
 CHANGELOG.md                   版本记录
 THIRD_PARTY_NOTICES.md         第三方代码/参考与 License
 ```

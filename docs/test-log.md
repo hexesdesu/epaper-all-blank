@@ -62,10 +62,20 @@ SSD1677 的 X 地址按**像素**计数，而数据仍按 8 像素/字节打包�
 整屏先黑 5 秒、再全白，随后 M5PM1 断电，USB 端口消失。PaperS3 和 PaperDIY
 共用同一套并口 EPD 代码，PaperS3 的修复/验证结果同样适用。
 
+## 2026-12-10  M5Stack PaperMono Lite
+
+- 板卡：M5Stack PaperMono Lite（无 NFC / LoRa）
+- 连接：USB CDC，COM8
+- 固件：`m5-papermono` 环境，`BOARD_ID=29`（与标准 PaperMono 相同）
+
+### 结果
+
+整屏黑 5 秒 → 白正常。Lite 的屏幕、触摸和 PMIC 与标准 PaperMono 一致，
+可以直接复用 PaperMono 固件；网页烧录页已增加独立的 Lite 选项，但镜像文件相同。
+
 ## 待测
 
 - M5Stack PaperColor（Spectra 6 全刷较慢，预计 15–30 秒）
-- M5Stack PaperMono
 
 测试时建议记录：
 

@@ -1,6 +1,6 @@
 {
   "version": "0.1.0",
-  "generated": "2026-12-10T12:12:39+00:00",
+  "generated": "2026-12-10T13:05:07+00:00",
   "note": "Merged from PlatformIO build artifacts; flashed at fixed offsets by esptool-js.",
   "boards": [
     {
@@ -119,6 +119,43 @@
       "name": "M5Stack PaperMono",
       "panel": "SSD1677 3.97\" 480×800 4 阶灰度",
       "note": "带 LoRa / NFC",
+      "chip": "ESP32-S3",
+      "flashMode": "keep",
+      "flashFreq": "keep",
+      "flashSize": "keep",
+      "flashLabel": "16MB",
+      "files": [
+        {
+          "path": "firmware/m5-papermono/bootloader.bin",
+          "address": 0,
+          "size": 15104,
+          "sha256": "2a71d69b471e20c2bac7fb469f3c6a807b3ebee780e348e5889db0da849ca363"
+        },
+        {
+          "path": "firmware/m5-papermono/partitions.bin",
+          "address": 32768,
+          "size": 3072,
+          "sha256": "bd0f7954aca2ef7d925ee21aaa1f3dc8822d1d6ce5cbbd26a135e5886bfff6ce"
+        },
+        {
+          "path": "firmware/m5-papermono/boot_app0.bin",
+          "address": 57344,
+          "size": 8192,
+          "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0"
+        },
+        {
+          "path": "firmware/m5-papermono/firmware.bin",
+          "address": 65536,
+          "size": 549520,
+          "sha256": "447254c79416ad5a23d9856b33fc57eacfaab861388d83f87842efd7430603c4"
+        }
+      ]
+    },
+    {
+      "id": "m5-papermono-lite",
+      "name": "M5Stack PaperMono Lite",
+      "panel": "SSD1677 3.97\" 480×800 4 阶灰度",
+      "note": "无 NFC / LoRa；使用 PaperMono 固件",
       "chip": "ESP32-S3",
       "flashMode": "keep",
       "flashFreq": "keep",

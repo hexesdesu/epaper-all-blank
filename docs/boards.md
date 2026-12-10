@@ -70,6 +70,17 @@ PaperMono 的 SSD1677 需要面板 OTP 波形与 4 阶灰度 LUT，M5GFX 的
 `Panel_SSD1677_4Gray` 已经处理了这些细节（包括黑/白端点驱动），所以这里
 没有用自己写的 SSD1677 驱动去驱动它。
 
+## M5Stack PaperMono Lite
+
+- 文档：<https://docs.m5stack.com/en/core/PaperMono-Lite>
+- PaperMono 的精简版：去掉 NFC 和 LoRa，保留 3.97 英寸 480×800 触摸墨水屏。
+- 屏幕、触摸、PMIC 与标准 PaperMono 相同：
+  - EPD：MOSI 14 / SCK 15 / CS 16 / DC 17 / BUSY 18
+  - SSD1677 + FT6336G + M5PM1
+- 固件：直接复用 `m5-papermono`（`BOARD_ID=29`），无需单独编译。
+- 实测：整屏黑 5 秒 → 白正常；网页烧录页提供独立的 Lite 选项，但底层镜像与
+  PaperMono 相同。
+
 ## Waveshare ESP32-S3-ePaper-3.97
 
 - 文档：<https://docs.waveshare.com/ESP32-S3-ePaper-3.97>

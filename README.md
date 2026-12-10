@@ -3,7 +3,7 @@
 一个极简的墨水屏测试 / 刷白工具：上电后先把整屏刷黑并保持 5 秒，再刷成白色，最后尽量切断整机电源。
 适合出厂前检查、入库前归零、二手设备发货前清理残影。
 
-支持通过**一个宏**切换板卡和屏幕定义，同一套代码覆盖 M5Stack 与微雪（Waveshare）的 5 块 ESP32-S3 墨水屏开发板。
+支持通过**一个宏**切换板卡和屏幕定义，同一套代码覆盖 M5Stack 与微雪（Waveshare）的 6 块 ESP32-S3 墨水屏开发板（含 PaperMono Lite）。
 
 - 设计说明与关键取舍：[docs/design.md](docs/design.md)
 - 每块板子的硬件细节：[docs/boards.md](docs/boards.md)
@@ -35,6 +35,9 @@
 | `EPD_BOARD_M5_PAPERCOLOR` | M5Stack PaperColor | ED2208 / Spectra 6，6 色 | 400×600 | SPI | 全刷约 15–30 s |
 | `EPD_BOARD_M5_PAPERMONO` | M5Stack PaperMono | SSD1677，4 阶灰度 | 480×800 | SPI | 带 LoRa / NFC |
 | `EPD_BOARD_WS_397` | Waveshare ESP32-S3-ePaper-3.97 | SSD1677，单色 | 800×480 | SPI | AXP2101 / TG28 PMIC |
+
+> **PaperMono Lite**（无 NFC / LoRa）与 PaperMono 使用同一份固件和 `BOARD_ID=29`，
+> 已在实物上验证整屏黑/白正常；网页烧录页里单独列了 Lite 选项，但文件相同。
 
 ## 快速开始
 

@@ -44,9 +44,6 @@ class Board:
     name: str
     panel: str
     note: str
-    # Optional: reuse another board's firmware directory (e.g. PaperMono Lite
-    # runs the standard PaperMono image).
-    image_id: str | None = None
     # "keep" is important: the Arduino ESP32-S3 bootloader is built with DIO
     # flash mode, while the app image is QIO.  Passing a concrete flashMode
     # makes esptool-js rewrite the bootloader header and the board can end up
@@ -82,17 +79,9 @@ BOARDS = [
     Board(
         env="m5-papermono",
         board_id="m5-papermono",
-        name="M5Stack PaperMono",
+        name="M5Stack PaperMono / Lite",
         panel='SSD1677 3.97" 480×800 4 阶灰度',
-        note="带 LoRa / NFC",
-    ),
-    Board(
-        env="m5-papermono",
-        board_id="m5-papermono-lite",
-        image_id="m5-papermono",
-        name="M5Stack PaperMono Lite",
-        panel='SSD1677 3.97" 480×800 4 阶灰度',
-        note="无 NFC / LoRa；使用 PaperMono 固件",
+        note="标准版带 LoRa / NFC；Lite 无 NFC / LoRa，固件相同",
     ),
     Board(
         env="ws-397",
@@ -160,8 +149,7 @@ def build_firmware(pio: str) -> None:
 
 def copy_images(board: Board, boot_app0: Path) -> list[dict]:
     src = BUILD / board.env
-    target_id = board.image_id or board.board_id
-    dst = FIRMWARE / target_id
+    dst = FIRMWARE / board.board_id
     dst.mkdir(parents=True, exist_ok=True)
 
     files = [
@@ -179,7 +167,7 @@ def copy_images(board: Board, boot_app0: Path) -> list[dict]:
         shutil.copy2(source, target)
         entries.append(
             {
-                "path": f"firmware/{target_id}/{name}",
+                "path": f"firmware/{board.board_id}/{name}",
                 "address": address,
                 "size": target.stat().st_size,
                 "sha256": sha256(target),

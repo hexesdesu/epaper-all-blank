@@ -17,7 +17,7 @@
 - 极简 SSD1677 整屏刷新驱动（硬件 SPI，无 framebuffer）。
 - AXP2101 EPD 电源轨 / 软关机支持。
 - GitHub Pages 在线烧录页面（Web Serial + esptool-js）。
-- PaperMono Lite 支持（复用 PaperMono 固件，网页单独列出）。
+- PaperMono Lite 支持（复用 PaperMono 固件，网页合并为一个 “PaperMono / Lite” 选项）。
 - `tools/build_site.py`：编译 5 个环境并生成 `site/firmware` 与 manifest。
 - 文档：板卡资料、移植指南、设计说明、硬件测试记录、在线烧录说明。
 - 构建基线：PlatformIO Core 6.1.19、`espressif32@6.13.0`、

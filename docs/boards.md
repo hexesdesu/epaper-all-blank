@@ -54,32 +54,29 @@ PaperS3 和 PaperDIY 在 M5GFX 中复用同一套并口总线代码
 注意：Spectra 6 的“白”是 6 色中的白色，不是 LCD 背光白；黑→白两次全刷
 可以把残影和杂色压到最低，但无法保证和出厂状态完全一致。
 
-## M5Stack PaperMono
+## M5Stack PaperMono / PaperMono Lite
 
 - 文档：<https://docs.m5stack.com/en/core/PaperMono>
+- Lite 文档：<https://docs.m5stack.com/en/core/PaperMono-Lite>
 - MCU：ESP32-S3R8
 - 屏幕：3.97 英寸，480×800，4 阶灰度，SPI
   - 控制器：SSD1677
+  - EPD 引脚：MOSI 14 / SCK 15 / CS 16 / DC 17 / BUSY 18
 - 触摸：FT6336G
 - PMIC：M5PM1
-- 断电：M5PM1。
+- 断电：M5PM1
+- 差异：标准版带 LoRa / NFC；Lite 去掉这两项，屏幕、触摸、PMIC 完全相同。
 
-代码位置：`include/boards/board_m5_papermono.h`。
+两者共用 `include/boards/board_m5_papermono.h`、`m5-papermono` 固件和
+`BOARD_ID=29`，不需要单独维护 Lite 的构建。网页烧录页也只列一个
+“PaperMono / Lite”选项。
 
 PaperMono 的 SSD1677 需要面板 OTP 波形与 4 阶灰度 LUT，M5GFX 的
 `Panel_SSD1677_4Gray` 已经处理了这些细节（包括黑/白端点驱动），所以这里
 没有用自己写的 SSD1677 驱动去驱动它。
 
-## M5Stack PaperMono Lite
-
-- 文档：<https://docs.m5stack.com/en/core/PaperMono-Lite>
-- PaperMono 的精简版：去掉 NFC 和 LoRa，保留 3.97 英寸 480×800 触摸墨水屏。
-- 屏幕、触摸、PMIC 与标准 PaperMono 相同：
-  - EPD：MOSI 14 / SCK 15 / CS 16 / DC 17 / BUSY 18
-  - SSD1677 + FT6336G + M5PM1
-- 固件：直接复用 `m5-papermono`（`BOARD_ID=29`），无需单独编译。
-- 实测：整屏黑 5 秒 → 白正常；网页烧录页提供独立的 Lite 选项，但底层镜像与
-  PaperMono 相同。
+实测：PaperMono Lite（COM8）整屏黑 5 秒 → 白正常；标准 PaperMono 共用同一
+固件，未单独实测。
 
 ## Waveshare ESP32-S3-ePaper-3.97
 

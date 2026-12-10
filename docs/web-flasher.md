@@ -108,20 +108,36 @@ esptool-js 在写入 `address == BOOTLOADER_FLASH_OFFSET` 的镜像时，会按
 原样写入。页面显示用的 `flashLabel: "16MB"` 只用于 UI，不参与烧录。
 这和 PlatformIO `pio run -t upload` 的行为一致。
 
-## 踩坑记录：after("hard_reset") 停在 stub
+## 踩坑记录：烧录后停在下载模式
 
-esptool-js 的 `after("hard_reset")` 在 ESP32-S3 原生 USB-Serial/JTAG 上只调用
-`setRTS(false)`，没有 DTR/RTS 组合脉冲，烧录完可能停在 stub bootloader，
-屏幕不刷新，需要手动按 RESET。
+第一版页面在烧录后调用 `after("hard_reset")`，在 ESP32-S3 原生 USB-Serial/JTAG 上
+只拉 RTS，不一定能启动 app。后来又试了 esptool-js 的 `UsbJtagSerialReset`，但
+这个序列实际上是**进入下载模式**的序列（esptool 的 `usb_jtag_bootloader_reset`），
+并不是“复位运行 app”，所以板子会停在：
 
-页面改为直接调用：
-
-```js
-await new UsbJtagSerialReset(transport).reset();
+```text
+rst:0x15 (USB_UART_CHIP_RESET),boot:0x0 (DOWNLOAD(USB/UART0))
+waiting for download
 ```
 
-这是 esptool-js 自带、用于 USB-Serial/JTAG 的复位序列。失败时才回退到
-`after("hard_reset")`。
+正确做法是使用 esptool 的 `--after watchdog-reset` 等价流程：
+
+1. 清除 `RTC_CNTL_OPTION1_REG` 的 force-download 位；
+2. 解锁 RTC watchdog；
+3. 设置超时并打开 watchdog；
+4. 锁回 watchdog，等待芯片被复位。
+
+页面在 `site/app.js` 的 `bootApplication()` 里实现了这个序列：
+
+```js
+await loader.writeReg(0x600080b0, 0x50d83aa1); // unlock
+await loader.writeReg(0x6000809c, 2000);       // timeout
+await loader.writeReg(0x60008098, (1 << 31) | (5 << 28) | (1 << 8) | 2);
+await loader.writeReg(0x600080b0, 0);          // lock
+```
+
+失败时才退回 EN 脉冲（`RTS` 低→高，`DTR` 保持高）。在原生 USB-Serial/JTAG 上，
+EN 脉冲不一定能到达芯片，所以 watchdog 才是主路径。
 
 ## 已知限制
 

@@ -1,6 +1,6 @@
 {
   "version": "0.1.0",
-  "generated": "2026-12-10T13:47:02+00:00",
+  "generated": "2026-12-10T13:49:56+00:00",
   "note": "Merged from PlatformIO build artifacts; flashed at fixed offsets by esptool-js.",
   "boards": [
     {
@@ -220,8 +220,8 @@
         {
           "path": "firmware/seeed-sticky/firmware.bin",
           "address": 65536,
-          "size": 299360,
-          "sha256": "86d06bcc1e46d55fc825088b59e878abab445ccb653e82449e6f2aa129381891"
+          "size": 299440,
+          "sha256": "5f6983d3bc53770e37098a2f342a118f17c3d8ae0424f7c3dfe06994939db1ca"
         }
       ]
     }

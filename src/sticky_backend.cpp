@@ -13,6 +13,10 @@ namespace {
 constexpr uint32_t kBusyTimeoutMs = 60000;
 constexpr uint32_t kRowBytes = EPD_WIDTH / 8;
 
+// 74AHC1G79 power latch: PWR_HOLD is D, PWR_LOCK is CP.
+constexpr uint8_t kPwrHold = 45;
+constexpr uint8_t kPwrLock = 46;
+
 bool s_is2677 = false;
 
 void csLow() { digitalWrite(EPD_STICKY_CS, LOW); }
@@ -286,6 +290,15 @@ const Info& info() {
   return i;
 }
 
+void earlyInit() {
+  // Set D (PWR_HOLD) high first, then clock CP (PWR_LOCK) high.  Without this
+  // the board switches off as soon as the power button is released on battery.
+  pinMode(kPwrHold, OUTPUT);
+  digitalWrite(kPwrHold, HIGH);
+  pinMode(kPwrLock, OUTPUT);
+  digitalWrite(kPwrLock, HIGH);
+}
+
 bool begin() {
   pinMode(EPD_STICKY_EN, OUTPUT);
   digitalWrite(EPD_STICKY_EN, HIGH);
@@ -367,6 +380,15 @@ void powerOff() {
   } else {
     Serial.printf("[sticky] wake config failed: %d\n", (int)err);
   }
+
+  // Clear the power latch: D low, then a rising edge on CP.  On battery this
+  // removes power immediately; on USB the board stays powered by VBUS and the
+  // caller falls through to deep sleep.
+  digitalWrite(kPwrHold, LOW);
+  digitalWrite(kPwrLock, LOW);
+  delay(2);
+  digitalWrite(kPwrLock, HIGH);
+  delay(50);
 }
 
 }  // namespace epd

@@ -15,6 +15,11 @@ struct Info {
 
 const Info& info();
 
+/* Board-level hold/latch setup that must run before Serial/setup delays.
+ * On the Seeed Sticky this latches battery power (GPIO45/46); other boards
+ * are a no-op. */
+void earlyInit();
+
 /* Initialise the selected board and its panel. */
 bool begin();
 

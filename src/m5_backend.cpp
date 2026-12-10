@@ -23,6 +23,10 @@ const Info& info() {
   return i;
 }
 
+void earlyInit() {
+  /* M5Unified handles the PMIC/power hold in M5.begin(). */
+}
+
 bool begin() {
   auto cfg = M5.config();
 

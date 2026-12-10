@@ -37,6 +37,10 @@ const Info& info() {
   return i;
 }
 
+void earlyInit() {
+  /* AXP2101 rail setup happens in begin(). */
+}
+
 bool begin() {
 #if EPD_HAS_PMIC
   Serial.println("[ws] init PMIC / EPD rail...");

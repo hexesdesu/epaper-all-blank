@@ -38,3 +38,4 @@
 - M5Stack PaperColor：整屏黑/白通过。
 - Seeed reTerminal Sticky：整屏黑/白通过（SSD1677/SSD2677 自动识别）。
 - Seeed Sticky 深睡唤醒：AI/电源、上翻页、下翻页按键可重新启动。
+- Seeed Sticky 电源锁存：启动时保持 PWR_HOLD/PWR_LOCK，流程结束清锁存（电池供电真正断电）。

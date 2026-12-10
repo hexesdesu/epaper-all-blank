@@ -88,12 +88,16 @@ PaperMono 的 SSD1677 需要面板 OTP 波形与 4 阶灰度 LUT，M5GFX 的
   - microSD 共用 SCK/MOSI/MISO，SD CS 8
 - 触摸：GT911
 - USB：CH343 USB-UART（不是原生 USB-Serial/JTAG）
-- 断电：没有 PMIC，固件把 EPD EN 拉低并进入 ESP32 深睡；USB/电池供电路径
-  不一定被完全切断。**USB 供电时刷完后 COM 口仍然存在是正常的**：CH343 由 USB
-  供电，ESP32 深睡不会关闭它；拔掉 USB 后端口才消失。
-- 唤醒：深睡前把 **AI/电源键（GPIO4）、上翻页（GPIO5）、下翻页（GPIO6）**
-  配置为 ext1 低电平唤醒；按任一键会重启并重新执行刷白流程。按键无反应时用
-  底部 **Reset 孔** 复位，或拔掉 USB/电池重新上电。
+- 断电：没有 PMIC，但有 **74AHC1G79 电源锁存**。
+  - 上电：`earlyInit()` 先把 PWR_HOLD（GPIO45，D）拉高，再把 PWR_LOCK
+    （GPIO46，CP）拉高，锁存保持电池供电；
+  - 关断：把 PWR_HOLD 拉低，再给 PWR_LOCK 一个上升沿，Q 清零，电池供电切断；
+  - USB 供电时 VBUS 会继续供电，所以刷完后 COM 口仍然存在；拔掉 USB 才消失。
+- 唤醒：清锁存前把 **AI/电源键（GPIO4）、上翻页（GPIO5）、下翻页（GPIO6）**
+  配置为 ext1 低电平唤醒；USB 供电时按键可重新启动，电池供电时锁存已切断则按
+  电源键重新上电。按键无反应时用底部 **Reset 孔**，或拔掉 USB/电池重新上电。
+- 官方操作里“同时长按上、下翻页键 1 秒”也是关机；本工具流程结束会自动清锁存，
+  不需要手动按。
 
 `src/sticky_backend.cpp` 会在初始化前：
 

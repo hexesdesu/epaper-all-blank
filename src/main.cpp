@@ -23,6 +23,10 @@ void printBanner() {
 }  // namespace
 
 void setup() {
+  /* Must run before any long delay: the Sticky only stays powered on
+   * battery after its PWR_HOLD/PWR_LOCK latch is set. */
+  epd::earlyInit();
+
   Serial.begin(115200);
   delay(300);
   printBanner();

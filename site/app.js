@@ -120,6 +120,17 @@ async function loadFirmware(board) {
       throw new Error(`固件下载失败：${file.path}（HTTP ${res.status}）`);
     }
     const data = new Uint8Array(await res.arrayBuffer());
+
+    if (file.sha256 && globalThis.crypto?.subtle) {
+      const digest = await crypto.subtle.digest("SHA-256", data);
+      const actual = [...new Uint8Array(digest)]
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+      if (actual !== file.sha256.toLowerCase()) {
+        throw new Error(`固件校验失败：${file.path}`);
+      }
+    }
+
     files.push({ data, address: file.address, size: data.length });
   }
   return files;

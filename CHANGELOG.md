@@ -1,0 +1,33 @@
+# Changelog
+
+## [0.1.0] - 2026-12-10
+
+首个可提交版本。
+
+### Added
+
+- 上电自动流程：整屏黑 5 秒 → 整屏白 → 断电。
+- 编译期单宏选板：`EPD_BOARD`。
+- 5 个 PlatformIO 环境：
+  - `m5-papers3`
+  - `m5-paperdiy`
+  - `m5-papercolor`
+  - `m5-papermono`
+  - `ws-397`
+- 极简 SSD1677 整屏刷新驱动（硬件 SPI，无 framebuffer）。
+- AXP2101 EPD 电源轨 / 软关机支持。
+- 文档：板卡资料、移植指南、设计说明、硬件测试记录。
+- 构建基线：PlatformIO Core 6.1.19、`espressif32@6.13.0`、
+  M5Unified/M5GFX 0.3.0（固定版本）。
+
+### Fixed
+
+- SSD1677 X 窗口错误地使用 `width / 8 - 1`，导致只有顶部一条能刷新；
+  改为像素坐标 `width - 1`，Y 递减计数器改为 `height - 1`。
+
+### Tested
+
+- Waveshare ESP32-S3-ePaper-3.97：整屏黑/白 + 断电通过。
+- M5Stack PaperS3：两台均通过。
+- M5Stack PaperDIY：通过。
+- M5Stack PaperColor / PaperMono：编译通过，待实物验证。

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="在浏览器里给 M5Stack / Waveshare 墨水屏开发板烧录刷白固件。">
+  <meta name="description" content="在浏览器里给 M5Stack / Waveshare / Seeed 墨水屏开发板烧录刷白固件。">
   <title>ePaper 刷白器 · 在线烧录</title>
   <link rel="stylesheet" href="./style.css">
 </head>
@@ -62,12 +62,13 @@
   <section class="notes">
     <h2>烧录前请确认</h2>
     <ul>
-      <li>只支持 <strong>ESP32-S3</strong> 的 5 块板卡；页面会先检测芯片，不是 ESP32-S3 会中止。</li>
+      <li>只支持 <strong>ESP32-S3</strong> 的 6 块板卡；页面会先检测芯片，不是 ESP32-S3 会中止。</li>
       <li>关闭串口监视器、Arduino IDE、PlatformIO Monitor 等占用串口的程序。</li>
-      <li>烧录会覆盖整块 Flash（包括 NVS / WiFi 配置），请先备份需要保留的数据。</li>
+      <li>烧录只覆盖 bootloader、分区表、OTA 数据和固件镜像区域，不会整片擦除 Flash；NVS / WiFi 配置通常保留，升级前仍建议先备份。</li>
       <li>烧录完成后板子会自动重启并执行：<strong>黑 5 秒 → 白 → 断电</strong>，期间不要拔线。</li>
-      <li>如果一直连不上：按住板子上的 <strong>BOOT</strong>，点一下 <strong>RESET</strong>，松开 BOOT，再点“连接并烧录”。</li>
+      <li>如果一直连不上：M5 / 微雪可按住 <strong>BOOT</strong>，点一下 <strong>RESET</strong>，松开 BOOT 再试；Sticky 没有 BOOT 键，确认 CH343 驱动后按底部 <strong>Reset 孔</strong> 再试。</li>
       <li>微雪 3.97 的“断电”依赖 AXP2101；插着 USB 时可能只是关屏 + 深睡，不一定会切断 VBUS。</li>
+      <li>Seeed Sticky 使用 CH343；USB 供电时刷完 COM 口仍会保留是正常的，电池供电时流程结束会清电源锁存并真正断电。</li>
     </ul>
   </section>
 </main>

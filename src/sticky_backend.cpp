@@ -3,9 +3,10 @@
 #if EPD_FAMILY == EPD_FAMILY_STICKY
 
 #include <Arduino.h>
-#include <SPI.h>
 #include <esp_sleep.h>
 #include <driver/rtc_io.h>
+
+#include "spi_epd_bus.h"
 
 namespace epd {
 namespace {
@@ -17,67 +18,19 @@ constexpr uint32_t kRowBytes = EPD_WIDTH / 8;
 constexpr uint8_t kPwrHold = 45;
 constexpr uint8_t kPwrLock = 46;
 
+SpiEpdBus s_bus;
 bool s_is2677 = false;
 
-void csLow() { digitalWrite(EPD_STICKY_CS, LOW); }
-void csHigh() { digitalWrite(EPD_STICKY_CS, HIGH); }
-
-void sendCommand(uint8_t cmd) {
-  digitalWrite(EPD_STICKY_DC, LOW);
-  delayMicroseconds(1);
-  csLow();
-  SPI.transfer(cmd);
-  csHigh();
-  delayMicroseconds(1);
-}
-
-void sendData(uint8_t value) {
-  digitalWrite(EPD_STICKY_DC, HIGH);
-  delayMicroseconds(1);
-  csLow();
-  SPI.transfer(value);
-  csHigh();
-  delayMicroseconds(1);
-}
-
-void sendData(const uint8_t* data, size_t len) {
-  digitalWrite(EPD_STICKY_DC, HIGH);
-  delayMicroseconds(1);
-  csLow();
-  SPI.writeBytes(data, len);
-  csHigh();
-  delayMicroseconds(1);
-}
-
-uint8_t readData() {
-  digitalWrite(EPD_STICKY_DC, HIGH);
-  delayMicroseconds(1);
-  csLow();
-  const uint8_t value = SPI.transfer(0x00);
-  csHigh();
-  delayMicroseconds(1);
-  return value;
-}
+void sendCommand(uint8_t cmd) { s_bus.command(cmd); }
+void sendData(uint8_t value) { s_bus.data(value); }
+uint8_t readData() { return s_bus.readData(); }
 
 bool waitReady(uint32_t timeout_ms) {
-  const uint32_t start = millis();
-  while (true) {
-    const bool busy = s_is2677 ? (digitalRead(EPD_STICKY_BUSY) == LOW)
-                               : (digitalRead(EPD_STICKY_BUSY) == HIGH);
-    if (!busy) return true;
-    if (millis() - start > timeout_ms) return false;
-    delay(1);
-  }
+  // SSD2677 busy=LOW/ready=HIGH; SSD1677 busy=HIGH/ready=LOW.
+  return s_bus.waitWhile(s_is2677 ? false : true, timeout_ms);
 }
 
-void hardwareReset() {
-  digitalWrite(EPD_STICKY_RST, HIGH);
-  delay(20);
-  digitalWrite(EPD_STICKY_RST, LOW);
-  delay(20);
-  digitalWrite(EPD_STICKY_RST, HIGH);
-  delay(10);
-}
+void hardwareReset() { s_bus.reset(20, 10); }
 
 bool probeIs2677() {
   hardwareReset();
@@ -203,14 +156,14 @@ void writePlane1677(uint8_t cmd, uint8_t value) {
   sendCommand(cmd);
   uint8_t row[128];
   memset(row, value, kRowBytes);
-  digitalWrite(EPD_STICKY_DC, HIGH);
+  s_bus.dcHigh();
   delayMicroseconds(1);
-  csLow();
+  s_bus.csLow();
   for (uint16_t y = 0; y < EPD_HEIGHT; ++y) {
-    SPI.writeBytes(row, kRowBytes);
+    s_bus.writeRaw(row, kRowBytes);
     delay(1);
   }
-  csHigh();
+  s_bus.csHigh();
   delayMicroseconds(1);
 }
 
@@ -259,16 +212,16 @@ void fill2677(bool white) {
       (static_cast<uint32_t>(EPD_WIDTH) * EPD_HEIGHT) / 4;
   uint8_t row[512];
   memset(row, white ? 0xFF : 0x00, sizeof(row));
-  digitalWrite(EPD_STICKY_DC, HIGH);
+  s_bus.dcHigh();
   delayMicroseconds(1);
-  csLow();
+  s_bus.csLow();
   uint32_t remaining = total;
   while (remaining > 0) {
     const size_t chunk = remaining > sizeof(row) ? sizeof(row) : remaining;
-    SPI.writeBytes(row, chunk);
+    s_bus.writeRaw(row, chunk);
     remaining -= chunk;
   }
-  csHigh();
+  s_bus.csHigh();
   delayMicroseconds(1);
 
   sendCommand(0x12);
@@ -305,17 +258,17 @@ bool begin() {
   pinMode(EPD_STICKY_SDCS, OUTPUT);
   digitalWrite(EPD_STICKY_SDCS, HIGH);
 
-  pinMode(EPD_STICKY_CS, OUTPUT);
-  pinMode(EPD_STICKY_DC, OUTPUT);
-  pinMode(EPD_STICKY_RST, OUTPUT);
   pinMode(EPD_STICKY_BUSY, INPUT);
-
-  digitalWrite(EPD_STICKY_CS, HIGH);
-  digitalWrite(EPD_STICKY_DC, LOW);
-  digitalWrite(EPD_STICKY_RST, HIGH);
-
-  SPI.begin(EPD_STICKY_SCK, EPD_STICKY_MISO, EPD_STICKY_MOSI, -1);
-  SPI.beginTransaction(SPISettings(EPD_STICKY_HZ, MSBFIRST, SPI_MODE0));
+  s_bus.begin({
+      EPD_STICKY_SCK,
+      EPD_STICKY_MOSI,
+      EPD_STICKY_MISO,
+      EPD_STICKY_CS,
+      EPD_STICKY_DC,
+      EPD_STICKY_RST,
+      EPD_STICKY_BUSY,
+      EPD_STICKY_HZ,
+  });
 
   s_is2677 = probeIs2677();
   Serial.printf("[sticky] using %s\n", s_is2677 ? "SSD2677" : "SSD1677");
@@ -366,9 +319,9 @@ void powerOff() {
   delay(100);
   digitalWrite(EPD_STICKY_EN, LOW);
 
-  // The Sticky has no PMIC/power latch.  Keep the AI/power, Up and Down
-  // buttons as deep-sleep wake sources so the board can be started again
-  // without the reset pinhole.
+  // The EPD rail is off; keep the AI/power, Up and Down buttons as
+  // deep-sleep wake sources for when USB keeps the ESP32 powered after the
+  // latch is cleared.
   constexpr uint64_t kButtonMask = (1ULL << 4) | (1ULL << 5) | (1ULL << 6);
   rtc_gpio_pullup_en(GPIO_NUM_4);
   rtc_gpio_pullup_en(GPIO_NUM_5);

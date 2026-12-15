@@ -1,7 +1,5 @@
 #include "ssd1677_panel.h"
 
-#include <SPI.h>
-
 #include "epd_board.h"
 
 namespace {
@@ -25,32 +23,15 @@ constexpr uint8_t CMD_BOOSTER          = 0x0C;
 }  // namespace
 
 void Ssd1677Panel::sendCommand(uint8_t cmd) {
-  digitalWrite(_cfg.dc, LOW);
-  delayMicroseconds(1);
-  digitalWrite(_cfg.cs, LOW);
-  SPI.transfer(cmd);
-  digitalWrite(_cfg.cs, HIGH);
-  delayMicroseconds(1);
+  _bus.command(cmd);
 }
 
 void Ssd1677Panel::sendData(uint8_t data) {
-  digitalWrite(_cfg.dc, HIGH);
-  delayMicroseconds(1);
-  digitalWrite(_cfg.cs, LOW);
-  SPI.transfer(data);
-  digitalWrite(_cfg.cs, HIGH);
-  delayMicroseconds(1);
+  _bus.data(data);
 }
 
 bool Ssd1677Panel::waitBusy(uint32_t timeout_ms) {
-  const uint32_t start = millis();
-  while (digitalRead(_cfg.busy) == HIGH) {
-    if (millis() - start > timeout_ms) {
-      return false;
-    }
-    delay(1);
-  }
-  return true;
+  return _bus.waitWhile(true, timeout_ms);
 }
 
 bool Ssd1677Panel::begin(const Config& cfg) {
@@ -59,35 +40,19 @@ bool Ssd1677Panel::begin(const Config& cfg) {
   }
   _cfg = cfg;
 
-  if (_cfg.en >= 0) {
-    pinMode(_cfg.en, OUTPUT);
-    digitalWrite(_cfg.en, HIGH);
-    delay(10);
-  }
-  if (_cfg.sd_cs >= 0) {
-    pinMode(_cfg.sd_cs, OUTPUT);
-    digitalWrite(_cfg.sd_cs, HIGH);
-  }
-
-  pinMode(_cfg.cs, OUTPUT);
-  pinMode(_cfg.dc, OUTPUT);
-  pinMode(_cfg.rst, OUTPUT);
   pinMode(_cfg.busy, INPUT_PULLUP);
+  _bus.begin({
+      _cfg.sck,
+      _cfg.mosi,
+      -1,
+      _cfg.cs,
+      _cfg.dc,
+      _cfg.rst,
+      _cfg.busy,
+      _cfg.spi_hz,
+  });
 
-  digitalWrite(_cfg.cs, HIGH);
-  digitalWrite(_cfg.dc, LOW);
-  digitalWrite(_cfg.rst, HIGH);
-
-  SPI.begin(_cfg.sck, -1, _cfg.mosi, -1);
-  SPI.beginTransaction(SPISettings(_cfg.spi_hz, MSBFIRST, SPI_MODE0));
-
-  /* hardware reset */
-  digitalWrite(_cfg.rst, HIGH);
-  delay(20);
-  digitalWrite(_cfg.rst, LOW);
-  delay(2);
-  digitalWrite(_cfg.rst, HIGH);
-  delay(20);
+  _bus.reset(2, 20);
 
   if (!waitBusy(5000)) {
     return false;
@@ -173,16 +138,16 @@ bool Ssd1677Panel::writePlane(uint8_t cmd, uint8_t value) {
   uint8_t row[256];
   memset(row, value, row_bytes);
 
-  digitalWrite(_cfg.dc, HIGH);
+  _bus.dcHigh();
   delayMicroseconds(1);
-  digitalWrite(_cfg.cs, LOW);
+  _bus.csLow();
   for (uint16_t y = 0; y < _cfg.height; ++y) {
-    SPI.writeBytes(row, row_bytes);
+    _bus.writeRaw(row, row_bytes);
     /* The vendor demo waits 1 ms per row; keep the RAM write comfortably
      * inside the controller's timing even at 20 MHz SPI. */
     delay(1);
   }
-  digitalWrite(_cfg.cs, HIGH);
+  _bus.csHigh();
   delayMicroseconds(1);
   return true;
 }
@@ -215,8 +180,5 @@ void Ssd1677Panel::sleep() {
   sendCommand(CMD_DEEP_SLEEP);
   sendData(0x01);
   delay(100);
-  if (_cfg.en >= 0) {
-    digitalWrite(_cfg.en, LOW);
-  }
   _ready = false;
 }

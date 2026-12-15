@@ -10,6 +10,9 @@
  *
  *      PLATFORMIO_BUILD_FLAGS="-DEPD_BOARD=EPD_BOARD_WS_397" pio run -e custom
  *
+ *  "custom" carries native USB CDC flags and M5 libraries, so it is for
+ *  M5 / Waveshare boards; Seeed Sticky uses its dedicated seeed-sticky env.
+ *
  *  The dedicated PlatformIO environments in platformio.ini already pass
  *  -DEPD_BOARD=... and do not require editing this file.
  * ============================================================================

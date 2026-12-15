@@ -12,12 +12,12 @@
 
 - 桌面版 Chrome 或 Edge（89+）；Firefox / Safari 目前不支持 Web Serial。
 - 通过 `https://` 访问（GitHub Pages 自带 HTTPS），或本地 `http://localhost`。
-- 一条能传数据的 USB 线；开发板是 ESP32-S3 原生 USB-Serial/JTAG。
+- 一条能传数据的 USB 线；开发板使用 ESP32-S3 原生 USB-Serial/JTAG，或 Seeed Sticky 的 CH343 USB-UART。
 - 关闭串口监视器、Arduino IDE、PlatformIO Monitor 等占用串口的程序。
 
 ## 页面做了什么
 
-1. 读取 `firmware/manifest.json`，列出 5 块板卡。
+1. 读取 `firmware/manifest.json`，列出 6 块板卡。
 2. 用户选择板卡并点击“连接并烧录”，浏览器弹出串口选择框。
 3. esptool-js 连接芯片，先检测是否为 ESP32-S3，不是则中止。
 4. 按 manifest 中的地址写入 4 个镜像：
@@ -55,7 +55,7 @@ git push
 
 - GitHub Pages 是静态托管，不能运行 PlatformIO；
 - 浏览器需要同源的固件文件，避免第三方 CDN 的 CORS/可用性问题；
-- 5 块板子的镜像总共约 3 MB，对仓库来说可以接受；
+- 6 块板子的镜像总共约 3 MB，对仓库来说可以接受；
 - 代价是更新固件时要重新生成并提交 `site/firmware/`。
 
 如果以后想改成 CI 构建，可以把 `tools/build_site.py` 放进 GitHub Actions，
@@ -105,14 +105,14 @@ esptool-js 在写入 `address == BOOTLOADER_FLASH_OFFSET` 的镜像时，会按
 ```
 
 `keep` 让 esptool-js 完全不改镜像头，按 PlatformIO 编译出的 DIO bootloader
-原样写入。页面显示用的 `flashLabel: "16MB"` 只用于 UI，不参与烧录。
-这和 PlatformIO `pio run -t upload` 的行为一致。
+原样写入。页面显示用的 `flashLabel`（例如 M5/微雪的 `16MB`、Sticky 的 `32MB`）
+只用于 UI，不参与烧录。这和 PlatformIO `pio run -t upload` 的行为一致。
 
 ## 踩坑记录：烧录后停在下载模式
 
 第一版页面在烧录后调用 `after("hard_reset")`，在 ESP32-S3 原生 USB-Serial/JTAG 上
-只拉 RTS，不一定能启动 app。后来又试了 esptool-js 的 `UsbJtagSerialReset`，但
-这个序列实际上是**进入下载模式**的序列（esptool 的 `usb_jtag_bootloader_reset`），
+只拉 RTS，不一定能启动 app；Sticky 的 CH343 也使用同一套 watchdog 复位路径。后来
+又试了 esptool-js 的 `UsbJtagSerialReset`，但这个序列实际上是**进入下载模式**的序列（esptool 的 `usb_jtag_bootloader_reset`），
 并不是“复位运行 app”，所以板子会停在：
 
 ```text
@@ -142,9 +142,10 @@ EN 脉冲不一定能到达芯片，所以 watchdog 才是主路径。
 ## 已知限制
 
 - Web Serial 只能在桌面 Chrome / Edge 使用；移动端和 Firefox/Safari 不行。
-- 如果板子没有自动进入下载模式：按住 **BOOT**，点一下 **RESET**，松开 BOOT，
-  再点页面上的“连接并烧录”。
+- 如果板子没有自动进入下载模式：M5 / 微雪可按住 **BOOT**，点一下 **RESET**，
+  松开 BOOT 再试；Sticky 没有 BOOT 键，确认 CH343 驱动后按底部 **Reset 孔** 再试。
 - 某些 USB Hub / 线材会导致连接不稳定；尽量直连电脑。
 - 微雪 3.97 的“断电”依赖 AXP2101，插着 USB 时可能只是关屏 + 深睡。
-- **浏览器烧录路径尚未在实物上做完整验证**：页面、固件和 esptool-js 已准备好，
-  第一次使用建议先拿已经验证过的 Waveshare 3.97 或 PaperS3 试，并保留 USB 重新烧录手段。
+- Seeed Sticky 的 CH343 由 USB 供电，刷完后 COM 口仍会存在；电池供电时流程结束清
+  锁存才真正断电。
+- 网页烧录路径已在 PaperS3 和 Seeed Sticky 上实测；其余板卡共用同一流程，但尚未逐块做完整网页复测。

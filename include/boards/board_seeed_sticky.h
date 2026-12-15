@@ -13,8 +13,9 @@
  *   SCK 13 / MOSI 14 / CS 15 / DC 16 / RST 17 / BUSY 18 / EN 47
  * The microSD slot shares SCK/MOSI/MISO and uses CS 8; keep SD CS high.
  *
- * This target implements the SSD2677 full-refresh path.  Production units
- * mix SSD1677 and SSD2677; the backend probes 0x70 and logs the result.
+ * This target supports both the SSD1677 and SSD2677 full-refresh paths.
+ * Production units mix the two controllers; the backend probes 0x70 and BUSY
+ * polarity at startup.
  */
 
 #define EPD_BOARD_NAME  "Seeed reTerminal Sticky"

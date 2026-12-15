@@ -13,6 +13,7 @@
 | M5Stack PaperColor | 28 | ED2208-DOA / EL040EF1 | ED2208（Spectra 6） | 400×600 | 15–30 s | M5PM1 |
 | M5Stack PaperMono | 29 | 3.97" 单色 | SSD1677 | 480×800 | 数秒 | M5PM1 |
 | Waveshare ESP32-S3-ePaper-3.97 | — | 3.97" 单色 | SSD1677 | 800×480 | 数秒 | AXP2101 软关机 |
+| Seeed reTerminal Sticky | — | 3.97" 单色 | SSD1677 / SSD2677（自动识别） | 800×480 | 数秒 | 74AHC1G79 电源锁存 |
 
 ## M5Stack PaperS3
 
@@ -86,6 +87,7 @@ PaperMono 的 SSD1677 需要面板 OTP 波形与 4 阶灰度 LUT，M5GFX 的
   - 控制器：产线混用 **SSD1677** 和 **SSD2677**
   - 引脚：SCK 13 / MOSI 14 / CS 15 / DC 16 / RST 17 / BUSY 18 / EN 47
   - microSD 共用 SCK/MOSI/MISO，SD CS 8
+  - 当前固件有意不驱动 SD_EN（GPIO10）；实测不影响显示和 MISO 回退探测
 - 触摸：GT911
 - USB：CH343 USB-UART（不是原生 USB-Serial/JTAG）
 - 断电：没有 PMIC，但有 **74AHC1G79 电源锁存**。
@@ -107,7 +109,12 @@ PaperMono 的 SSD1677 需要面板 OTP 波形与 4 阶灰度 LUT，M5GFX 的
 3. 分别走 SSD2677（2 bit/pixel、DTM1、波形锁存）或 SSD1677
    （1 bit/pixel、0x24/0x26、0x22=0xF7）全刷路径。
 
-实测：整屏黑 5 秒 → 白通过；当前单元自动识别为可正常刷新的控制器。
+实测：整屏黑 5 秒 → 白通过；电池供电下清锁存断电、再按电源键启动已复测；
+CH343 网页烧录也已实测。当前单元和已测分支为自动识别后能正常刷新的控制器，
+SSD1677 分支尚未单独上板验证。
+
+已知限制：SSD2677 全刷波形当前固定为室温档 `0xEE`，低温环境需要补温度读取和
+`0xE8/0xEB/0xEE/0xF1` 分档；SD_EN 有意未驱动。
 
 代码位置：`include/boards/board_seeed_sticky.h`、`src/sticky_backend.cpp`。
 

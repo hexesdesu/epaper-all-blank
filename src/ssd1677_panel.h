@@ -2,6 +2,8 @@
 
 #include <Arduino.h>
 
+#include "spi_epd_bus.h"
+
 /*
  * Minimal SSD1677 full-refresh driver (monochrome, 800x480 class panels).
  *
@@ -18,8 +20,6 @@ class Ssd1677Panel {
     int16_t dc;
     int16_t rst;
     int16_t busy;
-    int16_t en;      /* EPD power enable, -1 if not present */
-    int16_t sd_cs;   /* shared-bus SD chip-select to park high, -1 if none */
     uint32_t spi_hz;
     uint16_t width;
     uint16_t height;
@@ -43,5 +43,6 @@ class Ssd1677Panel {
   bool waitBusy(uint32_t timeout_ms);
 
   Config _cfg{};
+  epd::SpiEpdBus _bus;
   bool _ready = false;
 };

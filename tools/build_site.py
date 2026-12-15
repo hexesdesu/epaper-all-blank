@@ -28,7 +28,7 @@ SITE = ROOT / "site"
 BUILD = ROOT / ".pio" / "build"
 FIRMWARE = SITE / "firmware"
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 
 # Addresses from the Arduino ESP32 default_16MB.csv partition layout.
 ADDR_BOOTLOADER = 0x0000
@@ -95,7 +95,8 @@ BOARDS = [
         board_id="seeed-sticky",
         name="Seeed reTerminal Sticky",
         panel='SSD1677/SSD2677 3.97" 800×480 单色',
-        note="CH343 USB-UART；控制器自动识别",
+        note="CH343 USB-UART；控制器自动识别；32MB Flash（固件按 16MB 分区构建）",
+        flash_label="32MB",
     ),
 ]
 

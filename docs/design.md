@@ -9,7 +9,7 @@
 
 - 上电后自动执行：整屏黑 → 保持 5 秒 → 整屏白 → 尽量断电。
 - 同一套源码，用一个宏切换板卡/屏幕。
-- 先覆盖 5 块 ESP32-S3 板：M5 PaperS3、PaperDIY、PaperColor、PaperMono、Waveshare 3.97。
+- 先覆盖 6 块 ESP32-S3 板：M5 PaperS3、PaperDIY、PaperColor、PaperMono、Waveshare 3.97、Seeed reTerminal Sticky。
 - 后续能扩展到 ESP32 / ESP8266 的 SPI 墨水屏。
 
 **非目标**
@@ -22,19 +22,22 @@
 
 ```
 main.cpp                 板卡无关的时序
-  └── epd.h              begin / fillBlack / fillWhite / powerOff / halt
+  └── epd.h              earlyInit / begin / fillBlack / fillWhite / powerOff / halt
         ├── m5_backend.cpp        M5Unified + M5GFX（4 块 M5 板）
         ├── ws397_backend.cpp     Arduino SPI + Wire（微雪 3.97）
+        │     ├── spi_epd_bus     共享 SPI 命令/数据/复位/BUSY
         │     ├── ssd1677_panel   极简 SSD1677 整屏刷新
         │     └── axp2101         EPD 电源轨 + PMIC 软关机
         └── sticky_backend.cpp    Seeed Sticky（SSD1677/SSD2677 自动识别）
+              └── spi_epd_bus     共享 SPI 命令/数据/复位/BUSY
 ```
 
 `main.cpp`、`epd.h`、`platform.h` 不包含 M5 头文件。SPI 屏构建不会链接 M5 库。
 
 ## 3. 板卡选择
 
-板卡选择发生在编译期，没有运行时探测：
+板卡选择发生在编译期，没有运行时板型探测；唯一的运行时探测是 Sticky 初始化时
+识别屏幕控制器（SSD1677 / SSD2677），不影响板卡选择。
 
 ```
 epd_board_config.h   EPD_BOARD = EPD_BOARD_*

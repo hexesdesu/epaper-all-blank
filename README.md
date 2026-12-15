@@ -21,7 +21,7 @@
 
 - 只支持 ESP32-S3、桌面 Chrome / Edge；
 - 页面会先检测芯片，不是 ESP32-S3 会中止；
-- 连不上时按住 **BOOT**、点一下 **RESET**、松开 BOOT 再重试；
+- 连不上时按住 **BOOT**、点一下 **RESET**、松开 BOOT 再重试；Sticky 没有 BOOT 键，确认 CH343 驱动后按底部 **Reset 孔** 再试；
 - 页面源码在 [`site/`](site/)，固件生成脚本是 [`tools/build_site.py`](tools/build_site.py)。
 
 详细说明：[docs/web-flasher.md](docs/web-flasher.md)。
@@ -83,13 +83,19 @@ EPD_BOARD_M5_PAPERDIY
 EPD_BOARD_M5_PAPERCOLOR
 EPD_BOARD_M5_PAPERMONO
 EPD_BOARD_WS_397
+
+// Sticky 不用 custom 环境：见下方专用 seeed-sticky
+EPD_BOARD_SEEED_STICKY
 ```
 
-然后编译 `custom` 环境：
+然后编译 `custom` 环境（M5 / 微雪）；Sticky 使用专用 `seeed-sticky` 环境：
 
 ```bash
-pio run -e custom -t upload
+pio run -e custom -t upload          # 先在头文件里选 M5 / 微雪板
+pio run -e seeed-sticky -t upload    # Sticky 必须用这个环境
 ```
+
+`custom` 带原生 USB CDC 配置，只适用于 M5 / 微雪；Sticky 的 CH343 必须用 `seeed-sticky` 环境，不能把 `EPD_BOARD` 改成 Sticky 后编译 `custom`。
 
 ### 方式 B：命令行覆盖（推荐 CI / 多板批量）
 
@@ -104,7 +110,7 @@ $env:PLATFORMIO_BUILD_FLAGS="-DEPD_BOARD=EPD_BOARD_WS_397"
 pio run -e custom -t upload
 ```
 
-`platformio.ini` 里的 5 个专用环境已经内置了对应的 `-DEPD_BOARD=...`，无需改头文件。
+`platformio.ini` 里的 6 个专用环境已经内置了对应的 `-DEPD_BOARD=...`，无需改头文件。
 
 ### 宏是怎么工作的
 
@@ -118,11 +124,12 @@ include/epd_board.h          展开对应 board header
         ├── include/boards/board_m5_paperdiy.h     BOARD_ID=34, 960x540, M5 后端
         ├── include/boards/board_m5_papercolor.h   BOARD_ID=28, 400x600, M5 后端
         ├── include/boards/board_m5_papermono.h    BOARD_ID=29, 480x800, M5 后端
-        └── include/boards/board_ws_397.h          SPI/I2C 引脚, SSD1677 后端
+        ├── include/boards/board_ws_397.h          SPI/I2C 引脚, SSD1677 后端
+        └── include/boards/board_seeed_sticky.h    SPI 引脚, SSD1677/SSD2677 自动识别后端
 ```
 
 M5Stack 板卡通过 `BOARD_ID` 固定 M5Unified 的板型，启动时不再自动探测其他型号；
-微雪板卡直接使用 `SPI` + `Wire`，不依赖 M5 库。
+微雪板卡直接使用 `SPI` + `Wire`，不依赖 M5 库；Sticky 只在初始化时探测屏幕控制器（SSD1677 / SSD2677），不探测板型。
 
 ## 上电后的动作
 
@@ -159,14 +166,14 @@ M5Stack 板卡通过 `BOARD_ID` 固定 M5Unified 的板型，启动时不再自�
 
 ## 为什么说它是轻量的
 
-- 核心只有 `epd` 接口 + 两个后端，没有 GUI、文件系统、WiFi、任务框架。
+- 核心只有 `epd` 接口 + 三个后端（M5、微雪、Sticky），没有 GUI、文件系统、WiFi、任务框架。
 - 微雪 / 未来的 SPI 屏后端只依赖 Arduino `SPI` 和 `Wire`，可以迁到 ESP32、ESP8266。
 - M5Stack 的 4 块板子使用 `M5Unified` / `M5GFX`，原因很实际：
   - PaperS3 / PaperDIY 是 **8-bit 并口 ED047TC1**，自己写波形驱动不现实；
   - PaperColor 是 Spectra 6，刷新时序和 6 色映射由 M5GFX 维护；
   - PaperMono 的 SSD1677 依赖 OTP 波形，M5GFX 已经处理好；
   - M5Unified 还负责 M5PM1 / 电源保持脚的断电时序。
-- 这些依赖**只会在 4 个 M5 环境中参与编译**；`ws-397` 和 `custom`（选 SPI 屏时）不会链接 M5 库。
+- 这些依赖**只会在 4 个 M5 专用环境和 `custom` 中参与编译**；`ws-397`、`seeed-sticky` 不会链接 M5 库。
 - 没有引入 crossmux、GxEPD2、LVGL 等任何应用层项目。
 
 后续给 ESP32 / ESP8266 加新屏时，只需要：
@@ -186,6 +193,7 @@ include/
   epd_board.h                  板卡头文件分发 + 时序默认值
   epd.h                        统一 API
   platform.h                   深度睡眠兜底
+  spi_epd_bus.h                共享 SPI 命令/数据/复位/BUSY 传输
   boards/                      每块板子的引脚 / 分辨率 / 控制器
 src/
   main.cpp                     上电时序：黑 5s → 白 → 断电
@@ -209,7 +217,7 @@ THIRD_PARTY_NOTICES.md         第三方代码/参考与 License
 
 ## 构建验证与实测状态
 
-本仓库的环境都在以下组合下编译通过（2026-12-10 复验）：
+本仓库的环境都在以下组合下编译通过（2026-12-15 复验）：
 
 - PlatformIO Core 6.1.19
 - `platform = espressif32@6.13.0`（Arduino-ESP32 2.0.17 / ESP-IDF 4.4.7）
@@ -217,12 +225,12 @@ THIRD_PARTY_NOTICES.md         第三方代码/参考与 License
 
 | 环境 | 编译 | Flash | RAM | 实物测试 |
 |---|---|---|---|---|
-| `ws-397` | SUCCESS | 296,693 B (4.5%) | 20,096 B (6.1%) | ✅ 整屏正常，黑 5 s → 白 → 断电 |
-| `m5-papers3` | SUCCESS | 549,097 B (8.4%) | 23,644 B (7.2%) | ✅ 整屏正常并断电 |
-| `m5-paperdiy` | SUCCESS | 549,097 B (8.4%) | 23,644 B (7.2%) | ✅ 整屏正常并断电 |
-| `m5-papercolor` | SUCCESS | 549,113 B (8.4%) | 23,644 B (7.2%) | ✅ 整屏黑→白通过 |
-| `m5-papermono` | SUCCESS | 549,097 B (8.4%) | 23,644 B (7.2%) | ✅ Lite 实测通过（同固件） |
-| `seeed-sticky` | SUCCESS | 299,025 B (4.6%) | 20,272 B (6.2%) | ✅ 整屏黑→白通过 |
+| `ws-397` | SUCCESS | 296,757 B (4.5%) | 20,128 B (6.1%) | ✅ 整屏正常，黑 5 s → 白 → 断电 |
+| `m5-papers3` | SUCCESS | 549,181 B (8.4%) | 23,644 B (7.2%) | ✅ 整屏正常并断电 |
+| `m5-paperdiy` | SUCCESS | 549,181 B (8.4%) | 23,644 B (7.2%) | ✅ 整屏正常并断电 |
+| `m5-papercolor` | SUCCESS | 549,197 B (8.4%) | 23,644 B (7.2%) | ✅ 整屏黑→白通过 |
+| `m5-papermono` | SUCCESS | 549,181 B (8.4%) | 23,644 B (7.2%) | ✅ Lite 实测通过（同固件） |
+| `seeed-sticky` | SUCCESS | 299,205 B (4.6%) | 20,304 B (6.2%) | ✅ 整屏/电池断电/网页烧录通过 |
 
 > Waveshare 3.97 第一次实测时只有顶部一条能刷黑/刷白，原因是 SSD1677 的
 > X 窗口必须用像素坐标 `0..width-1`，不能用 `width/8-1`；修复后整屏正常。
@@ -230,15 +238,16 @@ THIRD_PARTY_NOTICES.md         第三方代码/参考与 License
 
 ## 已知限制与注意事项
 
-1. **Waveshare 3.97、M5Stack PaperS3、PaperDIY、PaperMono Lite、PaperColor 和 Seeed reTerminal Sticky 已做过实物显示验证；标准 PaperMono 与 Lite 共用同一固件但未单独实测。** 不同批次的屏、PMIC（AXP2101 / TG28）和 FPC 可能有差异；第一次上板请先看串口日志，并准备好手动断电。
+1. **Waveshare 3.97、M5Stack PaperS3、PaperDIY、PaperMono Lite、PaperColor 和 Seeed reTerminal Sticky 已做过实物显示验证；Sticky 的电池锁存断电和 CH343 网页烧录也已复测；标准 PaperMono 与 Lite 共用同一固件但未单独实测。** 不同批次的屏、PMIC（AXP2101 / TG28）和 FPC 可能有差异；第一次上板请先看串口日志，并准备好手动断电。
 2. PaperColor 全刷很慢（15–30 s），黑屏保持 5 秒是在**刷新完成之后**才开始计时。
 3. 微雪 3.97 的“全局断电”依赖 AXP2101 软关机；USB 供电时 PMIC 不一定能切断 VBUS。若软关机返回，固件会进入深度睡眠兜底，此时仍有微安级待机电流。
 4. PaperS3 的断电是向电源保持脚发脉冲，M5Unified 已经处理；如果反复上电，属于电源保持时序问题，请先确认使用的是支持 PaperS3 的 M5Unified ≥ 0.3.0。
 5. PaperS3 / PaperDIY 的并口屏必须使用 ESP32-S3 + OPI PSRAM，不能直接搬到 ESP32 / ESP8266。
-6. Seeed Sticky 使用 CH343 USB-UART。刷完后电脑上仍能看到 COM 口是正常的：固件已让面板睡眠、EPD EN 拉低并进入 ESP32 深睡，但 CH343 和 USB 由 USB 供电，不受 ESP32 控制；拔掉 USB 后端口才会消失。
-7. Seeed Sticky 没有 PMIC，但有 **74AHC1G79 电源锁存**（PWR_HOLD GPIO45 / PWR_LOCK GPIO46）。固件在 `earlyInit()` 里先拉高 GPIO45、再拉高 GPIO46 保持供电；流程结束时清锁存，**电池供电会真正断电**。USB 供电时 VBUS 会继续供电，所以 COM 口仍存在，这是正常的。
+6. Seeed Sticky 使用 CH343 USB-UART。USB 供电时刷完后仍能看到 COM 口是正常的：CH343 和 USB 由 VBUS 供电，ESP32 深睡或清锁存都不会切断 USB；拔掉 USB 后端口才消失。
+7. Sticky 没有 PMIC，但有 **74AHC1G79 电源锁存**（PWR_HOLD GPIO45 / PWR_LOCK GPIO46）。固件在 `earlyInit()` 里先拉高 GPIO45、再拉高 GPIO46 保持供电；流程结束时清锁存，**电池供电会真正断电**。电池锁存断电和 CH343 网页烧录已实测；SSD1677 控制器分支尚未单独验证。
 8. Sticky 深睡时把 **AI/电源键、上翻页键、下翻页键** 配置为唤醒源；电池被锁存切断后，按电源键重新上电并重新跑一遍黑→白。按键无反应时用底部 **Reset 孔**，或拔掉 USB/电池再上电。
 9. 刷白前会先刷黑，这是为了把每个像素驱动到确定状态、减少残影；如果只想快速刷白，可把 `EPD_BLACK_HOLD_MS` 设为 0，但仍会执行一次黑屏刷新。
+10. Sticky 的 SSD2677 全刷波形目前固定为室温档 `0xEE`；低温仓储环境需要再补面板温度读取和波形分档。
 
 ## 参考资料
 

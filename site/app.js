@@ -64,6 +64,9 @@ function totalSize(board) {
 function updateUi() {
   const board = state.selected;
   flashBtn.disabled = !serialSupported || !board || state.busy;
+  boardsEl.querySelectorAll("input").forEach((input) => {
+    input.disabled = state.busy;
+  });
 
   if (!board) {
     selectedEl.innerHTML =
@@ -74,7 +77,8 @@ function updateUi() {
 
   selectedEl.innerHTML = `
     <div class="selected-name">${board.name}</div>
-    <div class="selected-meta">${board.panel} · ${formatBytes(totalSize(board))} · ${board.flashLabel || "16MB"}</div>
+    <div class="selected-meta">${board.panel} · ${formatBytes(totalSize(board))} · ${board.flashLabel || "—"}</div>
+    ${board.note ? `<div class="selected-meta">${board.note}</div>` : ""}
   `;
 }
 
@@ -89,7 +93,7 @@ function renderBoards(manifest) {
       <span class="board-panel">${board.panel}</span>
       <span class="board-meta">
         <span class="tag">${board.chip}</span>
-        <span class="tag">${board.flashLabel || "16MB"}</span>
+        <span class="tag">${board.flashLabel || "—"}</span>
         <span class="tag">${formatBytes(totalSize(board))}</span>
       </span>
     `;
@@ -273,7 +277,11 @@ async function flashSelected() {
     const message = err && err.message ? err.message : String(err);
     log(`错误：${message}`);
     if (/Failed to connect|Timeout|No serial/i.test(message)) {
-      log("提示：先关闭串口监视器；仍失败时按住 BOOT，点一下 RESET，松开 BOOT，再重试。");
+      const hint =
+        board.id === "seeed-sticky"
+          ? "提示：先关闭串口监视器；确认 CH343 驱动后按底部 Reset 孔再试。Sticky 没有 BOOT 键。"
+          : "提示：先关闭串口监视器；仍失败时按住 BOOT，点一下 RESET，松开 BOOT，再重试。";
+      log(hint);
     }
     setStatus(`失败：${message}`);
   } finally {

@@ -4,17 +4,23 @@
 
 ```
 main.cpp                 纯 Arduino，无第三方依赖
-  └── epd.h              板卡无关 API
+  └── epd.h              板卡无关 API（earlyInit / begin / fill / powerOff）
         ├── m5_backend.cpp        M5Unified（仅 4 块 M5 板）
-        └── ws397_backend.cpp     Arduino SPI + Wire（可移植）
-              ├── ssd1677_panel   只做整屏 black / white
-              └── axp2101         只做 EPD 电源轨 + 软关机
+        ├── ws397_backend.cpp     Arduino SPI + Wire（可移植）
+        │     ├── spi_epd_bus     共享 SPI 命令/数据/复位/BUSY
+        │     ├── ssd1677_panel   只做整屏 black / white
+        │     └── axp2101         只做 EPD 电源轨 + 软关机
+        └── sticky_backend.cpp    Seeed Sticky（SSD1677/SSD2677 自动识别）
 ```
 
 - `main.cpp`、`epd.h`、`platform.h` 不包含任何 M5 头文件。
-- `ws397_backend.cpp` 和两个驱动只使用 `Arduino.h`、`SPI.h`、`Wire.h`。
+- `ws397_backend.cpp` 和 SPI 驱动只使用 `Arduino.h`、`SPI.h`、`Wire.h`。
+- `sticky_backend.cpp` 额外使用 ESP32 的 `esp_sleep` / `rtc_io` 和电源锁存逻辑，
+  不能直接迁到 ESP8266。
 - M5 的依赖只在 `#if EPD_FAMILY == EPD_FAMILY_M5` 成立时才会 `#include`，
   所以 SPI 屏环境不会把 M5Unified / M5GFX 链接进来。
+- 如果新板子带电源锁存/保持脚，必须在 `earlyInit()` 里先保持供电，再在
+  `powerOff()` 中释放；Sticky 的 GPIO45/46 锁存是参考实现。
 
 ## 新增一块 SSD1677 / SPI 单色屏
 
@@ -59,7 +65,7 @@ main.cpp                 纯 Arduino，无第三方依赖
 `include/epd_board_config.h` 加一个编号：
 
 ```cpp
-#define EPD_BOARD_MY_EPAPER 6
+#define EPD_BOARD_MY_EPAPER 7
 ```
 
 `include/epd_board.h` 加分支：
